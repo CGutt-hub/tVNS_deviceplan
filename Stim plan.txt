@@ -27,14 +27,15 @@ Battery between ESP32 and analog components as shielding
 Partlist:
 
 Part	           Function	                      Package	Qty	Status
-ESP32 Supermini	MCU	                      Module	1	✓ Have
+ESP32 Supermini	 MCU	                      Module	1	✓ Have
 DAC60501ZDGST	16-bit DAC + 2.5V VREF	VSSOP-8	1	✓ Have
 OPA333AIDBVT	Buffer/LPF	                      SOT-23-5	1	✓ Have
 LiPo Battery 3.7V	Power	                      -	1	✓ Have
 10Ω resistor	Shunt	                      0603	1	✓ Have
-LP5907MFX-3.3	Low-noise LDO	           SOT-23-5	1	BUY
-INA181A1IDBVT	Current sense (20V/V)	           SOT-23-5	1	BUY
+LP5907MFX-3.3	Low-noise LDO	           SOT-23-5	1	✓ Have
+INA181A1IDBVT	Current sense (20V/V)	           SOT-23-5	1	✓ Have
 10μF cap	           DC blocking	           0805, 16V	1	BUY
 1μF cap	           LDO in/out	                      0603, 10V	2	BUY
 10kΩ resistor	LPF (2) + dividers (4)	0603	6	BUY
 3.3nF cap	           LPF (Sallen-Key)	           0603	2	BUY
+
