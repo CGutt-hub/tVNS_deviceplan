@@ -1,30 +1,40 @@
-Power:
+Power Chain:
 
-[Battery] ─┬─> [ESP32 MCU/Logic Power]
-           │
-           └─> [LDO] ──┬─> [DAC: analog Vcc]
-                        │
-                        ├─> [VREF IC] ──┬─> [DAC: VREF pin]
-                        │               └─> [ESP32 ADC input]  <--monitor/reference voltage
-                        │
-                        └─> [OPI/Op-Amp/Output Amp: analog Vcc]
+[Battery 3.7V LiPo] ─┬─> [ESP32 Supermini] (onboard regulator)
+                     │
+                     └─> [LP5907-3.3] ──┬─> [DAC60501: VDD]
+                                        ├─> [OPA333: VCC]
+                                        └─> [INA181: VCC]
 
-Signal:
+Signal Chain:
 
-ESP32 [Digital Control, SPI/I²C/Timing signals]
-      │
-     [DAC] ──> [OPI (Current Driver)] ──> [Series DC-Blocking Capacitor] ──> [Current-Limiting Resistor] ──> [Electrode / Oscilloscope Dummy Load]
+ESP32 [SPI] ──> [DAC60501] ──> [OPA333 (LPF/buffer)] ──> [DC-Blocking Cap] ──> [Shunt R 10Ω] ──> [Electrode]
 
 Monitoring:
 
-[VREF] ──────────────[divider/buffer?]─────> [ESP32 ADC1]
-[LDO analog out] ────[divider/buffer?]─────> [ESP32 ADC2]
-[DAC out] ─────────[divider/buffer?]─────> [ESP32 ADC3]
-[OPI out] ─────────[divider/buffer?]─────> [ESP32 ADC4]
-[Resistor (shunt)]───[before/after, two pins]→ [ESP32 ADC5, ADC6]
-[After DC-cap] ──────[divider/buffer?]─────> [ESP32 ADC7]
-[Battery volt] ──────[divider, always!]────> [ESP32 ADC8]
+[DAC60501 VREF pin] ─────────────────────> [ESP32 ADC1]  (2.5V internal ref)
+[LP5907 out] ─────────[divider 2:1]──────> [ESP32 ADC2]  (3.3V → 1.65V)
+[DAC60501 out] ───────────────────────────> [ESP32 ADC3]  (0-2.5V direct)
+[OPA333 out] ─────────────────────────────> [ESP32 ADC4]  (0-2.5V direct)
+[Shunt R] ────────────[INA181A1 20x]─────> [ESP32 ADC5]  (current: 0-5mA → 0-1V)
+[After DC-cap] ───────────────────────────> [ESP32 ADC6]  (output waveform)
+[Battery] ────────────[divider 2:1]──────> [ESP32 ADC7]  (4.2V → 2.1V)
 
 Setup:
 
 Battery between ESP32 and analog components as shielding
+
+Partlist:
+
+Part	           Function	                      Package	Qty	Status
+ESP32 Supermini	MCU	                      Module	1	✓ Have
+DAC60501ZDGST	16-bit DAC + 2.5V VREF	VSSOP-8	1	✓ Have
+OPA333AIDBVT	Buffer/LPF	                      SOT-23-5	1	✓ Have
+LiPo Battery 3.7V	Power	                      -	1	✓ Have
+10Ω resistor	Shunt	                      0603	1	✓ Have
+LP5907MFX-3.3	Low-noise LDO	           SOT-23-5	1	BUY
+INA181A1IDBVT	Current sense (20V/V)	           SOT-23-5	1	BUY
+10μF cap	           DC blocking	           0805, 16V	1	BUY
+1μF cap	           LDO in/out	                      0603, 10V	2	BUY
+10kΩ resistor	LPF (2) + dividers (4)	0603	6	BUY
+3.3nF cap	           LPF (Sallen-Key)	           0603	2	BUY
