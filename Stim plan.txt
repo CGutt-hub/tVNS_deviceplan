@@ -1,0 +1,30 @@
+Power:
+
+[Battery] ─┬─> [ESP32 MCU/Logic Power]
+           │
+           └─> [LDO] ──┬─> [DAC: analog Vcc]
+                        │
+                        ├─> [VREF IC] ──┬─> [DAC: VREF pin]
+                        │               └─> [ESP32 ADC input]  <--monitor/reference voltage
+                        │
+                        └─> [OPI/Op-Amp/Output Amp: analog Vcc]
+
+Signal:
+
+ESP32 [Digital Control, SPI/I²C/Timing signals]
+      │
+     [DAC] ──> [OPI (Current Driver)] ──> [Series DC-Blocking Capacitor] ──> [Current-Limiting Resistor] ──> [Electrode / Oscilloscope Dummy Load]
+
+Monitoring:
+
+[VREF] ──────────────[divider/buffer?]─────> [ESP32 ADC1]
+[LDO analog out] ────[divider/buffer?]─────> [ESP32 ADC2]
+[DAC out] ─────────[divider/buffer?]─────> [ESP32 ADC3]
+[OPI out] ─────────[divider/buffer?]─────> [ESP32 ADC4]
+[Resistor (shunt)]───[before/after, two pins]→ [ESP32 ADC5, ADC6]
+[After DC-cap] ──────[divider/buffer?]─────> [ESP32 ADC7]
+[Battery volt] ──────[divider, always!]────> [ESP32 ADC8]
+
+Setup:
+
+Battery between ESP32 and analog components as shielding
