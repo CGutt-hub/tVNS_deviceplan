@@ -46,9 +46,9 @@ Was es ausdrücklich **nicht** ist:
 ## Formfaktor und Stufen (Konzept)
 
 - **Formfaktor Ohranhänger** (26.12.2026): Der Hänger enthält die
-  Technik. Nach außen hitzeerzeugend/Wärme-Abfuhr, nach innen nicht
-  hitzeerzeugend, weil dort die Batterie angrenzt; die PCB wird auf
-  der Batterie-Seite zusätzlich in Kapton eingewickelt. Schichtfolge
+  Technik. Exakte Schichtfolge außen → innen: **Wasserfestes
+  Gehäuse – Hitzebauteile – PCB – Nicht-Hitze-Bauteile – Kapton –
+  Batterie – Wasserfestes Gehäuse** (hautseitig). Schichtfolge
   und Modellbefunde: [docs/temperature-sandwich.md](docs/temperature-sandwich.md),
   [simulation/README.md](simulation/README.md).
 - **Spätere Stufe Smartwatch-Kopplung:** Details der Erkennung und

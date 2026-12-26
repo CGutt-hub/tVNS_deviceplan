@@ -57,21 +57,21 @@ def test_control_reduces_load_vs_no_control():
 from vagalbrake_sim import PendantConfig, pendant_steady, pendant_report
 
 def test_pendant_energy_balance():
-    r = pendant_steady(PendantConfig(power_w=0.25, kapton_wraps=3))
+    r = pendant_steady(PendantConfig(power_w=0.25, kapton_layers=3))
     assert abs(r["heat_outside_w"] + r["heat_to_skin_w"] - 0.25) < 0.002
 
 def test_pendant_kapton_wrap_weak_for_battery():
     # Central honest finding: more wraps barely cool the battery in
     # steady state (battery sits in the heat path to the skin sink),
     # while the PCB gets hotter.
-    few = pendant_steady(PendantConfig(power_w=0.5, kapton_wraps=1))
-    many = pendant_steady(PendantConfig(power_w=0.5, kapton_wraps=10))
+    few = pendant_steady(PendantConfig(power_w=0.5, kapton_layers=1))
+    many = pendant_steady(PendantConfig(power_w=0.5, kapton_layers=10))
     assert many["battery_c"] < few["battery_c"]
     assert few["battery_c"] - many["battery_c"] < 2.0
     assert many["pcb_c"] > few["pcb_c"] + 3.0
 
 def test_pendant_most_heat_goes_inward_at_default():
-    r = pendant_steady(PendantConfig(power_w=0.25, kapton_wraps=3))
+    r = pendant_steady(PendantConfig(power_w=0.25, kapton_layers=3))
     assert r["heat_to_skin_w"] > r["heat_outside_w"]
 
 def test_pendant_larger_area_cooler():
@@ -82,4 +82,21 @@ def test_pendant_larger_area_cooler():
 
 def test_pendant_report_shape():
     rows, variants = pendant_report()
-    assert len(rows) == 20 and len(variants) == 10
+    assert len(rows) == 20 and len(variants) == 15
+
+
+def test_pendant_exact_layer_order_temperatures():
+    # Corrected order: housing | heat | PCB | non-heat | Kapton |
+    # battery | housing. At 0.25W heat node is hottest, battery
+    # cooler than Kapton, inner surface coolest inside.
+    r = pendant_steady(PendantConfig(power_w=0.25, kapton_layers=3))
+    assert r["heat_c"] > r["pcb_c"] > r["nonheat_c"] > r["kapton_c"] > r["battery_c"] > r["inner_c"]
+    assert r["outer_c"] < r["heat_c"]
+
+def test_pendant_thicker_housing_traps_heat():
+    from vagalbrake_sim import HOUSING_PLASTIC, HOUSING_TITANIUM
+    thin = pendant_steady(PendantConfig(housing=HOUSING_PLASTIC(0.0005), housing_inner=HOUSING_PLASTIC(0.0005)))
+    thick = pendant_steady(PendantConfig(housing=HOUSING_PLASTIC(0.002), housing_inner=HOUSING_PLASTIC(0.002)))
+    metal = pendant_steady(PendantConfig(housing=HOUSING_TITANIUM(0.0005), housing_inner=HOUSING_TITANIUM(0.0005)))
+    assert thick["battery_c"] > thin["battery_c"] + 3.0
+    assert metal["battery_c"] < thin["battery_c"]

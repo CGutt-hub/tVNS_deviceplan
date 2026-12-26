@@ -87,8 +87,10 @@ Diese Punkte sind offene Risikofragen, keine Gebrauchshinweise:
 
 ### 5.0 Formfaktor Ohranhänger — zusätzliche thermische Risikofelder
 
-Formfaktor (26.12.2026): Ohranhänger, außen hitzeerzeugend, innen
-Batterie, PCB zur Batterie-Seite in Kapton gewickelt. Daraus folgen
+Formfaktor (26.12.2026), exakte Schichtfolge außen → innen
+(Cagatays Korrektur): **Wasserfestes Gehäuse – Hitzebauteile –
+PCB – Nicht-Hitze-Bauteile – Kapton – Batterie – Wasserfestes
+Gehäuse** (hautseitig). Daraus folgen
 eigene, offene Risikofragen (Modellbefunde in
 [../simulation/README.md](../simulation/README.md), Abschnitt 0;
 Annahmen, keine Messwerte, keine Freigabe):
@@ -102,12 +104,21 @@ Annahmen, keine Messwerte, keine Freigabe):
   Zellfehler, Aufblähen oder thermisches Durchgehen träfen die
   hautnahe Seite. Mechanischer Schutz, Zellchemie und Fehlerverhalten
   sind offene Fragen, keine gelösten Punkte.
-- **Grenzen der Kapton-Wicklung:** Elektrische Isolierung und
+- **Grenzen der Kapton-Schicht:** Elektrische Isolierung und
   Hitzebeständigkeit sind nicht dasselbe wie thermischer Schutz der
-  Batterie. Dünne Wicklungen sind im Modell ein schwacher
+  Batterie. Dünne Lagen sind im Modell ein schwacher
   Wärmewiderstand; die Batterie bleibt im Wärmepfad zur Haut.
   Klebstoffe, Kanten, Scheuern, Feuchtigkeit/Schweiß und Alterung
-  der Wicklung sind ungeprüft.
+  sind ungeprüft.
+- **Wasserdichtigkeit vs. Wärmeabfuhr:** Ein wasserfestes Gehäuse
+  ist thermisch geschlossen in beide Richtungen; dickeres
+  Kunststoffgehäuse heizt im Modell Batterie und Hitzebauteile
+  deutlich. Dichtungsversagen, Schweiß/Feuchtigkeit im Gehäuse,
+  Korrosion und Druckausgleich sind offene Fragen; keine
+  Schutzart (IP) ist behauptet oder geprüft.
+- **Batterie zwischen Kapton und Innengehäuse:** Die Zelle liegt
+  hautnah hinter dünnem Gehäuse; mechanischer Schutz, Aufblähen
+  gegen die Gehäusewand und Dichtungsdruck sind ungeklärt.
 - **Intermittierender Kontakt:** Ein Hänger berührt die Haut nicht
   konstant. Hängt er frei, fehlt die Hauptsenke; liegt er an, geht
   Wärme in die Haut. Beide Zustände und der Wechsel sind zu

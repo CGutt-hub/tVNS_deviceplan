@@ -67,6 +67,21 @@ offen, bis sie geklärt sind.
   wenn Sicherheit/Thermik/Regelung und Experten-/Ethikrahmen soweit
   sind.
 
+### 2026-12-26 — Schichtfolge korrigiert (Cagatay)
+
+- Exakte Schichtfolge im Ohranhänger außen → innen:
+  **Wasserfestes Gehäuse – Hitzebauteile – PCB –
+  Nicht-Hitze-Bauteile – Kapton – Batterie – Wasserfestes
+  Gehäuse** (hautseitig).
+- Die vorherige Simulation/Doku (Außenfläche → Außenschale → PCB →
+  Kapton-Wicklung → Batterie → Innengehäuse → Innenfläche, Commit
+  f98685a) hatte die falsche Folge und ist entsprechend korrigiert;
+  alte Zahlen sind als überholt markiert.
+- Modellbefund korrigierte Folge (Annahmen markiert): bei 0,25 W
+  Batterie 39,2 °C, Aufteilung 0,095 W außen / 0,155 W Haut;
+  Gehäusedicke/-material ist Hebel, Kapton-Anzahl kaum.
+  Wasserdicht = thermisch geschlossen in beide Richtungen.
+
 ## Offene Entscheidungen (Eigentümer)
 
 - [ ] **Repository-Umbenennung** `tVNS_deviceplan` → `vagalBrake`

@@ -4,9 +4,11 @@ Platz für mechanische Konzeptdokumentation: Gehäuse, Band,
 Befestigung, Schichtaufbau. Aktuell keine Konstruktion, keine
 CAD-Dateien, keine Maße als Vorgabe.
 
-Formfaktor (26.12.2026): **Ohranhänger** mit der Technik im Hänger —
-außen hitzeerzeugend/Wärme-Abfuhr, innen nicht hitzeerzeugend mit
-Batterie, PCB zur Batterie-Seite in Kapton gewickelt. Das thermische
+Formfaktor (26.12.2026): **Ohranhänger** mit der Technik im Hänger.
+Exakte Schichtfolge außen → innen (Cagatays Korrektur):
+**Wasserfestes Gehäuse – Hitzebauteile – PCB –
+Nicht-Hitze-Bauteile – Kapton – Batterie – Wasserfestes Gehäuse**
+(hautseitig). Das thermische
 Konzept steht in
 [../docs/temperature-sandwich.md](../docs/temperature-sandwich.md),
 Modellbefunde in [../simulation/README.md](../simulation/README.md).

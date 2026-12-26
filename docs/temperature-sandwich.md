@@ -10,31 +10,38 @@ sie werden hier nicht erfunden.
 
 Cagatays Formfaktor: ein **Ohranhänger**, der die Technik enthält.
 
-- **Nach außen gerichtete Seite:** hitzeerzeugend bzw. die Seite, über
-  die Wärme an die Umgebung abgegeben werden soll.
-- **Nach innen gerichtete Seite:** nicht hitzeerzeugend, weil dort
-  die **Batterie** angrenzen soll.
-- **PCB:** wird auf der zur Batterie gerichteten Seite zusätzlich in
-  **Kapton eingewickelt**, um Wärme noch besser von der Batterie zu
-  isolieren.
+**Exakte Schichtfolge außen → innen (Cagatays Korrektur,
+26.12.2026):**
 
-Schichtfolge außen → innen (Konzept): Außenfläche (Konvektion/
-Strahlung an Umgebung) → Außenschale → PCB → Kapton-Wicklung →
-Batterie → Innengehäuse → Innenfläche (Kontakt zur Haut).
+> **Wasserfestes Gehäuse – Hitzebauteile – PCB –
+> Nicht-Hitze-Bauteile – Kapton – Batterie – Wasserfestes Gehäuse**
+> (hautseitig)
+
+Die frühere Folge (Außenfläche → Außenschale → PCB →
+Kapton-Wicklung → Batterie → Innengehäuse → Innenfläche) war falsch
+und ist ersetzt. Hitzebauteile sitzen direkt am äußeren
+wasserfesten Gehäuse (Wärme-Abfuhr nach außen), die Batterie
+zwischen Kapton und innerem wasserfesten Gehäuse hautnah.
+Wasserdicht heißt auch thermisch geschlossen: Das Gehäuse ist ein
+Wärmewiderstand in beide Richtungen (Dichtung/IP als Konzept, keine
+Schutzart behauptet).
 
 Quantitative Einordnung steht im Simulationsmodell
 ([../simulation/README.md](../simulation/README.md), Abschnitt 0;
 Annahmen markiert, keine Messwerte). Kernbefunde des Modells:
 
-- Kapton ist elektrischer Isolator und hitzebeständig, aber dünne
-  Wicklungen sind thermisch ein schwacher Widerstand. Im stationären
-  Zustand kühlt 1 → 10 Wicklungen die Batterie im Modell nur um
-  ~1 K, während die PCB deutlich heißer wird — die Batterie liegt
-  im Wärmepfad zur Haut, ihre Temperatur setzt dieser Pfad.
-- Bei Anhängergröße ist natürliche Konvektion nach außen schlecht;
-  im Modell fließt der größere Teil der Wärme nach innen zur Haut
-  statt nach außen. Wärme-Abfuhr nach außen braucht Fläche/
-  Spreizung und ein kleines Leistungsbudget, nicht nur Wicklung.
+- Bei 0,25 W / 3 Kapton-Lagen / Kunststoffgehäuse 1 mm (Annahmen
+  im Simulations-README): Außenfläche 40,9 °C, Hitzebauteile
+  43,3 °C, PCB 41,9 °C, Nicht-Hitze-Bauteile 40,5 °C, Kapton
+  40,2 °C, Batterie 39,2 °C, Innenfläche 35,3 °C; nur 0,095 W
+  geht nach außen, 0,155 W zur Haut. Die korrigierte Folge ist
+  thermisch kohärent, dreht die Aufteilung aber nicht um —
+  Engpass bleibt die Konvektion bei Anhängergröße.
+- Gehäusedicke/-material ist ein echter Hebel, Kapton-Anzahl
+  nicht: Kunststoff 0,5 → 2 mm heizt die Batterie im Modell
+  37,3 → 42,8 °C; Kapton 1 → 10 Lagen kühlt sie bei 0,5 W nur
+  46,8 → 45,9 °C, während Hitzebauteile heißer werden. Kapton
+  bleibt elektrischer Isolator, kein thermischer Schild.
 - Schlechter/intermittierender Hautkontakt (Hänger hängt frei)
   entfernt die Hauptsenke und heizt Batterie und Innenfläche auf.
 
