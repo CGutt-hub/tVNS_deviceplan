@@ -85,6 +85,74 @@ Diese Punkte sind offene Risikofragen, keine Gebrauchshinweise:
 - Wärme an der Haut ist selbst ein Risiko (siehe Abschnitt 3) und
   kein Nebeneffekt, den man wegdesignen kann, ohne ihn zu messen.
 
+### 5.1 Vorhandenes Schutzkonzept: Opfer-Widerstand (sacrificial resistor)
+
+Von Cagatay eingebracht und hier als vorhandenes Konzept dokumentiert
+(26.12.2026): Vor dem Ohr ist ein Widerstand als Überspannungsschutz
+platziert, der bei Überspannung unter jedem Umstand kaputtgehen — also
+sich opfern — und damit den Strompfad zum Ohr unterbrechen soll
+(sacrificial resistor / Opfer-Widerstand).
+
+Das ist als Schutz*idee* ernst zu nehmen: Ein bewusst opferbares
+Element im Pfad zum Körper, das im Fehlerfall trennen soll, statt den
+Fehler an die Kontaktstelle weiterzugeben, ist ein nachvollziehbarer
+Sicherheitsgedanke. Dokumentiert ist damit aber nur das Konzept —
+**nicht** ein nachgewiesener Schutz. Ob das Element in jedem
+relevanten Fehlerfall tatsächlich sicher und rechtzeitig trennt, ist
+unbewiesen; es gibt hier keine Prüfung, Messung oder Validierung
+dazu, und dieses Dokument legt das Element nicht aus (keine Werte,
+keine Bauteilwahl, keine Schaltungsauslegung).
+
+### 5.2 Was ein einzelner Opfer-Widerstand nicht abdeckt — offene Sicherheitslücken
+
+Die folgenden Punkte sind ausdrücklich als **offene
+Sicherheitslücken / Prüfpunkte** markiert, nicht als gelöst. Ein
+einzelnes opferbares Element ersetzt keine dieser Klärungen:
+
+- **Kein Strom-Limit im Normalbetrieb:** Der Opfer-Widerstand soll
+  erst im Überspannungs-Fehlerfall reagieren. Er begrenzt für sich
+  genommen nicht, was im fehlerfreien Betrieb an der Kontaktstelle
+  ankommt; ein Normalbetrieb ohne eigene, geprüfte Begrenzung bleibt
+  eine offene Lücke.
+- **Ausfallmodus des Widerstands selbst ungeklärt:** Ob er im
+  Fehlerfall offen (trennend) oder kurzgeschlossen (nicht trennend)
+  ausfällt, ist die entscheidende Frage — und unbeantwortet. Dazu
+  kommen Toleranz, Alterung, Temperatur- und Vorgeschichts-
+  abhängigkeit: Die Behauptung „geht unter jedem Umstand sicher
+  kaputt“ ist eine Annahme, kein nachgewiesenes Verhalten.
+- **Keine Redundanz (single point of failure):** Ein einziges
+  Schutzelement ist ein einzelner Fehlerpunkt. Fällt es nicht wie
+  angenommen aus, gibt es keine zweite, unabhängige Schutzebene.
+- **Keine Überwachung/Erkennung:** Es ist nicht geklärt, ob und wie
+  erkannt würde, dass der Schutz ausgelöst hat, dass er bereits
+  vorgeschädigt ist oder dass der Kontakt schlecht ist. Ein still
+  ausgelöster oder still versagender Schutz ist von außen nicht
+  unterscheidbar — offene Lücke.
+- **Kein Schutz bei falscher Platzierung / Hautkontakt /
+  Hautschäden:** Platzierung, Kontaktqualität, Hautzustand,
+  Irritation und Schädigungsrisiken an der Kontaktstelle (Abschnitt
+  3 und 4) werden durch ein Überspannungs-Element nicht adressiert.
+- **Keine Begrenzung von Dauer/Timing:** Wie lange und wie oft
+  überhaupt etwas anliegen dürfte, Auslöse- und Wiederholungsfragen
+  (Abschnitt 4) bleiben offen; der Opfer-Widerstand begrenzt keine
+  Zeit.
+- **Thermische Fehler nicht abgedeckt:** Wärme an der Haut, ein
+  sich erhitzendes Schutzelement selbst und die Thermik des
+  Temperatur-Sandwichs (temperature-sandwich.md) sind eigene
+  Risikofelder, die ein elektrisches Opfer-Element nicht löst.
+- **Batteriefehler nicht abgedeckt:** Zell-, Lade- und
+  mechanische Batteriefehler (Abschnitt 5) liegen außerhalb dessen,
+  was ein Element im Pfad zum Ohr abfangen könnte.
+- **Keine medizinische Validierung:** Weder Schutzwirkung noch
+  Wirksamkeit sind medizinisch geprüft oder belegt. Das Konzept
+  ändert nichts am Status: kein Medizinprodukt, keine Anwendung,
+  keine Freigabe (Abschnitte 1 und 2).
+
+Erst wenn diese Punkte mit qualifizierter Prüfung (Elektrotechnik,
+Medizin, Regulatorik/Ethik) geklärt wären, ließe sich von einem
+Sicherheitskonzept sprechen — bis dahin bleibt es eine
+dokumentierte Schutzidee mit benannten Lücken.
+
 ## 6. Ethik und Labor-Aufsicht für Forschung
 
 Vor jeder Forschung, die über Papier/Konzept hinausgeht, offen zu
@@ -124,6 +192,9 @@ Noch **nicht** festgelegt — vor jeder weiteren Stufe zu definieren:
   Dauer) als Bau- oder Anwendungsanleitung,
 - keine Elektrodenplatzierungs- oder Timing-Anleitung,
 - kein fertiges, stimulationsfähiges Design,
+- keine Werte, Bauteilwahl oder Auslegung für den Opfer-Widerstand
+  oder andere Schutzelemente (nur das Konzept und seine Lücken,
+  Abschnitt 5.1/5.2),
 - keine Ermutigung zum Nachbau.
 
 Konzept, Thermik, Mechanik, Dokumentation und Sicherheit sind der
