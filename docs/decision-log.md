@@ -120,6 +120,34 @@ offen, bis sie geklärt sind.
   unabhängiges Strom-/Dauer-Limit, Offen-Erkennung bleiben
   Expertenfragen. Keine Schaltung/Parameter ausgelegt.
 
+### 2026-12-26 — Sicherheitslücken als Defense-in-Depth-Architektur geschlossen (Konzept)
+
+- Auftrag (Cagatay): Lücken nicht einfach, sondern gut und sicher
+  füllen, sodass es technisch einsatzbereit wäre — als Konzept/
+  Sicherheitsarchitektur für die Expertenrunde, keine
+  Stimulationsschaltung/Parameter, keine medizinische Freigabe.
+- Ergebnis: [safety-architecture.md](safety-architecture.md) mit
+  Schichten 0–8 (Nutzbereich, unabhängiges Strom-/Dauer-Limit,
+  zwei diverse Opfer-/Trennelemente in Serie, Watchdog,
+  Temperatur-Abschaltung mit Latch, Batterie-Schutz, Selbsttest
+  mit Startverweigerung + Zustandsanzeige, Mechanik/Kabel/
+  Dichtung, Fehlklassifikations-Deckelung), FMEA-Tabelle F1–F14
+  mit Restrisiko und Nachweisauftrag.
+- Modellquantifizierung (Annahmen markiert, Simulation Abschnitt
+  „Defense in depth“): ein Element ~2,06 % Opfer-Schicht versagt,
+  p99,9-Fehlerenergie 1200 pu·s; zwei unabhängig ~0,06 %; mit
+  Common-Cause β=0,1 ~0,30 %; volle Architektur (Watchdog +
+  unabhängige Energie-Kappe angenommen 2 pu·s) p99,9 = 2,0 pu·s,
+  auch pessimistisch bei p=10 %. Selbsttest 99 % Abdeckung
+  (Annahme): unerkannte Defektstarts 1,0 % → 0,01 %.
+  Temperatur-Abschaltung (Schwellen angenommen): 0,5 W
+  Batterie-Spitze 65,6 → 34,6 °C.
+- Ehrliche Einordnung: technisch als Konzept geschlossen;
+  qualifizierte Grenzwerte, bewiesenes Fail-Open, reale
+  Diagnoseabdeckung, Platzierung/Haut (F11 offen), Wirksamkeit,
+  Ethik/Zulassung bleiben Experten-/Laborfragen. Keine
+  Behauptung „einsatzbereit am Körper“.
+
 ## Offene Entscheidungen (Eigentümer)
 
 - [ ] **Repository-Umbenennung** `tVNS_deviceplan` → `vagalBrake`

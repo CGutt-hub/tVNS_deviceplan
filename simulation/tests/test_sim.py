@@ -129,3 +129,37 @@ def test_operating_overhead_offload_cooler():
     rows, duty, overhead = operating_range_report()
     assert overhead[0]["battery_c"] < overhead[-1]["battery_c"]
     assert overhead[0]["margin_battery_k"] > 25.0
+
+from vagalbrake_sim import defense_in_depth_report, pendant_transient
+
+def test_defense_in_depth_redundancy_and_common_cause():
+    rows, selftest = defense_in_depth_report(trials=20000)
+    by = {r["scenario"]: r for r in rows}
+    single = by["single element (baseline)"]["sacrificial_failed_fraction"]
+    indep = by["two in series, independent"]["sacrificial_failed_fraction"]
+    beta = by["two in series, common-cause beta=0.1"]["sacrificial_failed_fraction"]
+    assert indep < beta < single
+    assert indep < 0.002  # ~p^2 at assumed p=2%
+
+def test_defense_in_depth_independent_cap_bounds_tail():
+    rows, selftest = defense_in_depth_report(trials=20000)
+    full = [r for r in rows if r["scenario"].startswith("full:")][0]
+    assert full["p999_fault_energy_pu_s"] <= 2.0
+    assert full["fraction_energy_above_10pu_s"] == 0.0
+    pess = [r for r in rows if "pessimistic" in r["scenario"]][-1]
+    assert pess["p999_fault_energy_pu_s"] <= 2.0
+
+def test_selftest_coverage_reduces_undetected_starts():
+    rows, selftest = defense_in_depth_report(trials=2000)
+    assert selftest[0]["undetected_defect_start_fraction"] > \
+        selftest[1]["undetected_defect_start_fraction"] > \
+        selftest[2]["undetected_defect_start_fraction"]
+
+def test_temperature_shutdown_caps_peaks_and_latches():
+    hot = pendant_transient(power_w=0.5, minutes=60)
+    guarded = pendant_transient(power_w=0.5, minutes=60,
+                                trip_outer_c=40.0, trip_battery_c=45.0)
+    assert guarded["trip_time_min"] is not None
+    assert guarded["peak_outer_c"] <= 40.5
+    assert guarded["peak_battery_c"] < hot["peak_battery_c"] - 15.0
+    assert guarded["final_battery_c"] < guarded["peak_battery_c"]

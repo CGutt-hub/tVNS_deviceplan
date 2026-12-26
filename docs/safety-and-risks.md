@@ -239,6 +239,28 @@ bereits offen ist. Ohne diese Klärungen durch Experten bleibt
 Fail-Safe eine Absicht, kein nachgewiesenes Verhalten. Keine
 Schaltung und keine Parameter werden hier ausgelegt.
 
+### 5.4 Defense-in-Depth-Architektur (konzeptionelle Schließung der Lücken)
+
+Die Lücken aus 5.2 sind seit 26.12.2026 als Sicherheitsarchitektur
+konzeptionell geschlossen:
+[safety-architecture.md](safety-architecture.md). Jede Lücke hat
+dort eine benannte, unabhängige Schutzschicht (unabhängiges
+Strom-/Dauer-Limit, zwei diverse Opfer-/Trennelemente in Serie,
+Watchdog, Temperatur-Abschaltung mit Latch, Batterie-Schutz,
+Selbsttest mit Startverweigerung, Zustandsanzeige, Mechanik-/
+Kabel-/Dichtungsanforderungen, Fehlklassifikations-Deckelung),
+eine FMEA-Tabelle mit Restrisiko und Nachweisauftrag sowie
+quantifizierte Modellwerte (Annahmen markiert).
+
+Ehrliche Grenze: Konzeptionell geschlossen heißt nicht
+nachgewiesen. Qualifizierte Grenzwerte, bewiesenes Fail-Open
+realer Bauteile, reale Diagnoseabdeckung, Platzierung/Haut
+(FMEA-Zeile F11 bleibt offen), medizinische Validierung, Ethik
+und Zulassung können nur Experten/Labor klären. Der Status
+bleibt: kein Medizinprodukt, keine Anwendung, kein
+Selbstexperiment. Keine Schaltung und keine Parameter werden
+ausgelegt.
+
 ## 6. Ethik und Labor-Aufsicht für Forschung
 
 Vor jeder Forschung, die über Papier/Konzept hinausgeht, offen zu

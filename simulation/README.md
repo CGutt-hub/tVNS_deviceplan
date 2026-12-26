@@ -161,6 +161,41 @@ redundancy) cut unprotected faults to ~0.1 %. The concept gap is
 not the median case but the tail: fail-short mode, no normal-operation
 current limit, no detection that the element already opened.
 
+### Defense in depth (architecture quantification, 2026-12-26)
+
+Layered protection concept per
+[../docs/safety-architecture.md](../docs/safety-architecture.md):
+two sacrificial/trenn elements in series with common-cause factor
+β, watchdog timeout, independent current+duration limit as an
+energy cap, self-test at start, temperature shutdown with latch.
+All failure rates/thresholds are **labelled assumptions**; per-unit
+fault energy only; ">10 pu·s" is an architecture-comparison proxy,
+not a harm threshold.
+
+| architecture (assumptions) | sacrificial layer failed | median | p99 | p99.9 | >10 pu·s |
+|---|---|---|---|---|---|
+| single element, p=2% | 2.06% | 0.5 | 600 | 1200 | 2.06% |
+| two in series, independent | 0.06% | 0.5 | 1.6 | 2.7 | 0.06% |
+| two in series, β=0.1 | 0.30% | 0.5 | 1.7 | 600 | 0.30% |
+| two β=0.1 + watchdog 5 s (assumed) | 0.30% | 0.5 | 1.7 | 50 | 0.24% |
+| **full: two β=0.1 + watchdog + independent cap 2 pu·s (assumed)** | 0.30% | 0.5 | 1.7 | **2.0** | **0%** |
+| single, pessimistic p=10% | 10.06% | 0.53 | 1200 | 1200 | 10.06% |
+| **full, pessimistic p=10%** | 1.92% | 0.51 | 2.0 | **2.0** | **0%** |
+
+Reading: redundancy cuts frequency, common cause (β) eats much of
+the gain, and only the **independent** limit bounds severity of
+every single fault — frequency and severity are addressed by
+different layers. Self-test (assumed latent-defect prevalence 1%
+of starts): coverage 0/90/99% → undetected defect starts
+1.0/0.10/0.01%, refused starts up to ~1.1%.
+
+Temperature shutdown (pendant transient 60 min, assumed node
+capacitances, assumed trip outer 40 °C / battery 45 °C, latched
+to idle, thresholds **not qualified**): 0.25 W without shutdown
+peaks outer/battery 45.5/45.6 °C, with trip at ~20.2 min peaks
+40.0/38.8 °C; 0.5 W without 65.6/65.6 °C, with trip at ~5.3 min
+peaks 40.0/34.6 °C.
+
 ## 3. Control loop (abstract units, stability only)
 
 Noradrenergic load as state variable, delayed/noisy pulse-proxy
@@ -180,7 +215,7 @@ alone, is the stability budget. No efficacy claim whatsoever.
   oscillation guard (gain scheduling / rate limit) as concept.
 - Everything in ../docs/safety-and-risks.md remains binding.
 
-Curriculum warm-up: [WARMUP.md](WARMUP.md). Tests: 18, all green
+Curriculum warm-up: [WARMUP.md](WARMUP.md). Tests: 22, all green
 (analytic ΔT, transient→steady convergence, energy balance,
 insulation ordering, redundancy, control stability, pendant energy
 balance, Kapton weakness, no-skin-sink both-faces split, area scaling, exact

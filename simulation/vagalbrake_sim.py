@@ -333,6 +333,152 @@ def protection_monte_carlo(trials=20000, seed=42):
                           p99_fault_energy_pu_s=round(energies[int(trials*0.99)], 1))
     return out
 
+# ------------------------------------------- defense-in-depth architecture
+# Concept architecture for the expert round (2026-12-26). Layers are
+# INDEPENDENT by design requirement: no layer may share the failure
+# mode, sensing, or actuation of another, otherwise redundancy is
+# theatre. All probabilities/thresholds below are labelled ASSUMPTIONS
+# for quantifying the architecture, not component data. Nothing here
+# sizes a stimulation circuit or sets stimulation parameters; the
+# fault model stays in normalised per-unit quantities.
+def defense_in_depth_report(trials=40000, seed=123):
+    """Monte-Carlo fault energy under layered protection.
+
+    Fault model as in protection_monte_carlo: fault multiplier F,
+    sacrificial element(s) intended to open after E_open pu*s.
+    Layers added conceptually:
+    - second sacrificial/trenn element in series, with common-cause
+      factor beta (shared fate with probability beta, else independent)
+    - watchdog/timeout: truncates an unprotected fault's duration
+    - independent current+duration limit: caps fault energy at
+      energy_cap pu*s regardless of sacrificial-element behaviour
+      (must not depend on the same component -- design requirement)
+    Metric 'energy_above_10pu_s' uses an arbitrary labelled proxy
+    threshold to compare architectures; it is NOT a harm threshold.
+    """
+    scenarios = [
+        dict(name="single element (baseline)", elements=1, p_short=0.02,
+             beta=0.0, watchdog_s=None, energy_cap=None),
+        dict(name="two in series, independent", elements=2, p_short=0.02,
+             beta=0.0, watchdog_s=None, energy_cap=None),
+        dict(name="two in series, common-cause beta=0.1", elements=2,
+             p_short=0.02, beta=0.1, watchdog_s=None, energy_cap=None),
+        dict(name="two in series beta=0.1 + watchdog 5s (assumed)",
+             elements=2, p_short=0.02, beta=0.1, watchdog_s=5.0,
+             energy_cap=None),
+        dict(name="full: two beta=0.1 + watchdog + independent energy cap 2 pu*s (assumed)",
+             elements=2, p_short=0.02, beta=0.1, watchdog_s=5.0,
+             energy_cap=2.0),
+        dict(name="single element, pessimistic p_short=10%", elements=1,
+             p_short=0.10, beta=0.0, watchdog_s=None, energy_cap=None),
+        dict(name="full architecture, pessimistic p_short=10%", elements=2,
+             p_short=0.10, beta=0.1, watchdog_s=5.0, energy_cap=2.0),
+    ]
+    rows = []
+    for sc in scenarios:
+        rng = random.Random(seed)
+        sac_failed = 0; energies = []
+        for _ in range(trials):
+            F = rng.choice([2, 5, 10, 20])
+            e_open = rng.lognormvariate(math.log(0.5), 0.5)
+            if sc["elements"] == 1:
+                fails = rng.random() < sc["p_short"]
+            elif rng.random() < sc["beta"]:
+                fails = rng.random() < sc["p_short"]      # shared fate
+            else:
+                fails = (rng.random() < sc["p_short"]
+                         and rng.random() < sc["p_short"])  # independent
+            if fails:
+                sac_failed += 1
+                duration = sc["watchdog_s"] if sc["watchdog_s"] else 60.0
+                energy = F * duration
+            else:
+                energy = min(e_open, F * 60.0)
+            if sc["energy_cap"] is not None:
+                energy = min(energy, sc["energy_cap"])
+            energies.append(energy)
+        energies.sort()
+        rows.append(dict(
+            scenario=sc["name"], elements=sc["elements"],
+            p_short_assumed=sc["p_short"], beta_assumed=sc["beta"],
+            watchdog_s_assumed=sc["watchdog_s"],
+            energy_cap_pu_s_assumed=sc["energy_cap"],
+            sacrificial_failed_fraction=round(sac_failed / trials, 5),
+            median_fault_energy_pu_s=round(energies[trials // 2], 2),
+            p99_fault_energy_pu_s=round(energies[int(trials * 0.99)], 1),
+            p999_fault_energy_pu_s=round(energies[int(trials * 0.999)], 1),
+            fraction_energy_above_10pu_s=round(
+                sum(1 for e in energies if e > 10.0) / trials, 5)))
+    # Self-test at start: detects an already-open / degraded protection
+    # element and refuses to start (concept requirement). Prevalence
+    # and coverage are labelled assumptions; false refusals are a
+    # usability cost, not a safety loss.
+    selftest = []
+    for coverage in (0.0, 0.90, 0.99):
+        prevalence = 0.01      # assumed: 1% of starts with latent defect
+        false_refusal = 0.001  # assumed nuisance rate
+        selftest.append(dict(
+            selftest_coverage_assumed=coverage,
+            latent_defect_prevalence_assumed=prevalence,
+            undetected_defect_start_fraction=round(
+                prevalence * (1.0 - coverage), 5),
+            refused_start_fraction=round(
+                prevalence * coverage + false_refusal, 5)))
+    return rows, selftest
+
+# Pendant thermal capacitances per node [outer housing, heat, PCB,
+# non-heat, Kapton, battery, inner housing], J/K -- labelled
+# ASSUMPTIONS (small pendant masses), only for transient shape.
+PENDANT_CAPS_J_PER_K = [1.5, 0.5, 1.0, 0.5, 0.2, 8.0, 1.5]
+
+def pendant_transient(power_w=0.25, minutes=60.0, dt=0.05,
+                      trip_outer_c=None, trip_battery_c=None,
+                      idle_w=0.01):
+    """Transient pendant temperatures with optional temperature
+    shutdown (concept layer): when outer housing or battery crosses
+    its assumed trip threshold, dissipation drops to idle_w and
+    latches off (no auto-restart -- design requirement). Thresholds
+    are labelled assumptions for architecture comparison, NOT
+    qualified limits. Ambient start, no skin contact."""
+    cfg = PendantConfig(power_w=power_w)
+    edges, sinks, _r, power = pendant_network(cfg)
+    caps = PENDANT_CAPS_J_PER_K
+    T = [cfg.ambient_c] * 7
+    peak = list(T); trip_time = None; scale = 1.0
+    steps = int(minutes * 60 / dt)
+    for s in range(steps + 1):
+        peak = [max(p, t) for p, t in zip(peak, T)]
+        if trip_time is None and (
+                (trip_outer_c is not None and T[0] >= trip_outer_c)
+                or (trip_battery_c is not None and T[5] >= trip_battery_c)):
+            trip_time = round(s * dt / 60.0, 1)
+            scale = idle_w / power_w if power_w else 0.0
+        dT = [0.0] * 7
+        for node, w in power.items():
+            dT[node] += w * scale
+        for i, j, r in edges:
+            q = (T[i] - T[j]) / r; dT[i] -= q; dT[j] += q
+        for i, (r, t) in sinks.items():
+            dT[i] -= (T[i] - t) / r
+        T = [T[i] + dt * dT[i] / caps[i] for i in range(7)]
+    return dict(power_w=power_w, minutes=minutes,
+                trip_outer_c_assumed=trip_outer_c,
+                trip_battery_c_assumed=trip_battery_c,
+                trip_time_min=trip_time,
+                peak_outer_c=round(peak[0], 1), peak_heat_c=round(peak[1], 1),
+                peak_battery_c=round(peak[5], 1),
+                peak_inner_c=round(peak[6], 1),
+                final_outer_c=round(T[0], 1),
+                final_battery_c=round(T[5], 1))
+
+def temperature_shutdown_report():
+    rows = []
+    for p in (0.25, 0.5):
+        rows.append(pendant_transient(power_w=p))
+        rows.append(pendant_transient(power_w=p, trip_outer_c=40.0,
+                                      trip_battery_c=45.0))
+    return rows
+
 # ------------------------------------------------------------ control loop
 def control_sim(gain=1.0, delay_s=20.0, minutes=30.0, dt=0.5, seed=7,
                 sensor_noise=0.03, stress_at_min=5.0):
@@ -365,7 +511,11 @@ def main():
     ctrl = [control_sim(gain=g, delay_s=d) for g in (0.5, 1.0, 2.0, 4.0) for d in (5.0, 60.0, 180.0)]
     cfg = ThermalConfig(); hist = simulate_transient(cfg)
     op_rows, op_duty, op_overhead = operating_range_report()
+    did_rows, did_selftest = defense_in_depth_report()
+    temp_shutdown = temperature_shutdown_report()
     result = dict(model_not_measurement=True, operating_range=op_rows,
+                  defense_in_depth=did_rows, selftest=did_selftest,
+                  temperature_shutdown=temp_shutdown,
                   operating_duty_cycle=op_duty, operating_overhead=op_overhead,
                   pendant_steady=pend,
                   pendant_variants=pend_var, thermal_steady=therm,
@@ -405,6 +555,28 @@ def main():
     print("PROTECTION fault model (per-unit ratios, assumed failure rates):")
     for k, v in prot.items(): print(f"  {k}: unprotected {v['unprotected_fraction']:.1%}, "
                                      f"median fault energy {v['median_fault_energy_pu_s']} pu*s, p99 {v['p99_fault_energy_pu_s']}")
+    print("\nDEFENSE-IN-DEPTH architecture (per-unit fault energy, assumed")
+    print("failure rates/thresholds; >10 pu*s is an architecture-comparison")
+    print("proxy, NOT a harm threshold):")
+    for r in did_rows:
+        print(f"  {r['scenario']}: sacrificial failed "
+              f"{r['sacrificial_failed_fraction']:.3%}, median "
+              f"{r['median_fault_energy_pu_s']} pu*s, p99 "
+              f"{r['p99_fault_energy_pu_s']}, p99.9 "
+              f"{r['p999_fault_energy_pu_s']}, >10pu*s "
+              f"{r['fraction_energy_above_10pu_s']:.3%}")
+    print("Self-test at start (assumed latent-defect prevalence 1%):")
+    for r in did_selftest:
+        print(f"  coverage {r['selftest_coverage_assumed']:.0%}: undetected "
+              f"defect starts {r['undetected_defect_start_fraction']:.3%}, "
+              f"refused starts {r['refused_start_fraction']:.3%}")
+    print("Temperature shutdown, transient 60 min (assumed trip outer "
+          "40C / battery 45C, latched off to idle, thresholds NOT qualified):")
+    for r in temp_shutdown:
+        print(f"  {r['power_w']}W trip={r['trip_time_min']} min: peak outer "
+              f"{r['peak_outer_c']}C, peak battery {r['peak_battery_c']}C, "
+              f"peak inner {r['peak_inner_c']}C, final battery "
+              f"{r['final_battery_c']}C")
     print("\nCONTROL loop (abstract units, stability only, no efficacy claim):")
     for c in ctrl: print(f"  gain {c['gain']} delay {c['delay_s']}s: peak {c['peak_load']}, "
                           f"final {c['final_load_mean']}±{c['final_load_std']}, crossings {c['threshold_crossings']}")

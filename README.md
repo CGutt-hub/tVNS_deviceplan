@@ -99,6 +99,7 @@ offene Entscheidung markiert.
 ├── Stim plan.txt              Historischer Bestand (Jan 2026), unverändert
 ├── docs/
 │   ├── safety-and-risks.md    Sicherheit, Risiken, Ethik, Abbruchkriterien
+│   ├── safety-architecture.md Defense-in-Depth-Konzept, FMEA, Restrisiken
 │   ├── temperature-sandwich.md Thermik-/Mechanik-Konzept
 │   ├── existing-stim-plan.md  Einordnung des Bestands, Lücken
 │   └── decision-log.md        Entscheidungen + offene Fragen
@@ -127,6 +128,11 @@ offene Entscheidung markiert.
 ## Ehrlicher Status
 
 - Konzept: ja. Geprüftes Design: nein.
+- Sicherheitsarchitektur (Defense in Depth, FMEA, quantifizierte
+  Restrisiken im Modell): [docs/safety-architecture.md](docs/safety-architecture.md).
+  Konzeptionell geschlossen für die Expertenrunde, **nicht**
+  einsatzbereit am Körper; Nachweis, Grenzwerte, Ethik und
+  Zulassung bleiben Experten-/Laborfragen.
 - Simulation (Thermik/Schutz/Regelung, Modell mit Annahmen):
   [simulation/](simulation/README.md). Messungen/Validierung: keine.
 - Medizinische Wirksamkeit: nicht belegt, nicht behauptet.
