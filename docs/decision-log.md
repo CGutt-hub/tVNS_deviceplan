@@ -35,18 +35,19 @@ offen, bis sie geklärt sind.
   dokumentierte, leere Strukturen für spätere Arbeit — kein
   Schaltplan, kein PCB, keine Gerber-Dateien.
 
-### 2026-12-26 — Schutzkonzept Opfer-Widerstand dokumentiert, Lücken offen
+### 2026-12-26 — Simulation vor Wirksamkeit
 
-- Cagatays vorhandenes Konzept: ein Widerstand vor dem Ohr, der bei
-  Überspannung unter jedem Umstand kaputtgehen und den Pfad trennen
-  soll (sacrificial resistor). Als Schutzidee dokumentiert in
-  [safety-and-risks.md](safety-and-risks.md), Abschnitt 5.1.
-- Ausdrücklich **nicht** als gelöst markiert: Die Lückenliste in
-  Abschnitt 5.2 (u. a. kein Strom-Limit im Normalbetrieb,
-  Ausfallmodus offen vs. kurzgeschlossen unbewiesen, keine
-  Redundanz, keine Überwachung, Platzierung/Haut, Dauer/Timing,
-  Thermik, Batterie, keine medizinische Validierung) bleibt offen.
-- Keine Werte/Auslegung für das Element in diesem Repository.
+- Reihenfolge festgelegt: erst Schaltungsschutz, Thermik und
+  Regelkreis-Stabilität als Modell testen, dann — mit Experten und
+  Ethik — über physiologische Wirksamkeit nachdenken.
+- Simulationsprogramm in `simulation/` (stdlib, Tests, Annahmen
+  markiert). Kernbefund Modell: Isolierung allein überhitzt die
+  heiße Seite; es braucht einen Wärme-Abfuhrweg weg von Haut und
+  Batterie. Opfer-Widerstand: Tail-Risiko bei Fail-Short, Redundanz
+  konzeptionell nötig. Regelkreis: Sensor-Verzögerung ist das
+  Stabilitätsbudget.
+- MIT-Lizenz liegt im Repo (26.12.2026); Patent-Spannung bleibt
+  offene Eigentümer-Entscheidung.
 
 ## Offene Entscheidungen (Eigentümer)
 
@@ -81,10 +82,6 @@ offen, bis sie geklärt sind.
       ([temperature-sandwich.md](temperature-sandwich.md)).
 - [ ] Batterie: Zelltyp, thermische Trennung, Schutz, Laden,
       Überwachung.
-- [ ] Opfer-Widerstand: Lückenliste safety-and-risks Abschnitt 5.2
-      qualifiziert prüfen (Ausfallmodus, Redundanz, Überwachung,
-      Normalbetrieb-Begrenzung) — bis dahin Schutzidee, kein
-      nachgewiesener Schutz.
 - [ ] Teileliste von Januar 2026: Status noch aktuell? (Nur
       Bestandsaufnahme, keine Kauf-/Bauentscheidung.)
 - [ ] Lizenz für Dokumentation/Code, falls öffentlich weitergeführt.

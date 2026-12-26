@@ -83,6 +83,7 @@ offene Entscheidung markiert.
 │   ├── README.md              Hardware-Struktur, Grenzen
 │   ├── kicad/README.md        Vorbereitete KiCad-Struktur (leer)
 │   └── fabrication/README.md  Gerber-/PCBWay-Prozess (nur Prozess)
+├── simulation/                Thermik-/Schutz-/Regelkreis-Modell (keine Messung)
 ├── mechanical/
 │   └── README.md              Mechanik/Band/Gehäuse — Konzeptfragen
 └── .gitignore                 u. a. KiCad-Arbeitsdateien
@@ -103,12 +104,8 @@ offene Entscheidung markiert.
 ## Ehrlicher Status
 
 - Konzept: ja. Geprüftes Design: nein.
-- Vorhandene Schutzidee (Opfer-Widerstand vor dem Ohr gegen
-  Überspannung) ist dokumentiert; ihre Sicherheitslücken sind
-  ausdrücklich als offen markiert
-  ([docs/safety-and-risks.md](docs/safety-and-risks.md),
-  Abschnitt 5.1/5.2) — kein nachgewiesener Schutz.
-- Messungen, Tests oder Validierung: keine dokumentiert.
+- Simulation (Thermik/Schutz/Regelung, Modell mit Annahmen):
+  [simulation/](simulation/README.md). Messungen/Validierung: keine.
 - Medizinische Wirksamkeit: nicht belegt, nicht behauptet.
 - Nächster sinnvoller Schritt ist Klärung (Sicherheit/Ethik/Material),
   nicht Bauen.
