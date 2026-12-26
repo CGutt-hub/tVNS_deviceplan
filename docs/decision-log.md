@@ -49,6 +49,24 @@ offen, bis sie geklärt sind.
 - MIT-Lizenz liegt im Repo (26.12.2026); Patent-Spannung bleibt
   offene Eigentümer-Entscheidung.
 
+### 2026-12-26 — Formfaktor Ohranhänger, Smartwatch-Kopplung als spätere Stufe
+
+- Formfaktor: Ohranhänger mit Technik im Hänger; außen
+  hitzeerzeugend, innen Batterie, PCB zur Batterie-Seite in Kapton
+  gewickelt.
+- Thermik-Modell auf Anhänger-Geometrie angepasst (Simulation
+  Abschnitt 0). Kernbefund Modell: Kapton-Wicklung schützt die
+  Batterie stationär kaum (~1 K von 1 auf 10 Wicklungen bei 0,5 W),
+  Hauptwärmepfad ist nach innen zur Haut, Außen-Konvektion ist bei
+  Anhängergröße schwach. Fläche/Spreizung und kleines
+  Leistungsbudget sind die Hebel, nicht mehr Wicklung.
+- Erkennungs-/Regelungsdetails hängen an späterer Smartwatch-
+  Kopplung; Vision (Aufregung erkennen, gegenregulieren statt
+  Fight-Flight-Freeze) als Forschungsprogramm dokumentiert, kein
+  Produktversprechen. Physiologische Wirksamkeit erst testen,
+  wenn Sicherheit/Thermik/Regelung und Experten-/Ethikrahmen soweit
+  sind.
+
 ## Offene Entscheidungen (Eigentümer)
 
 - [ ] **Repository-Umbenennung** `tVNS_deviceplan` → `vagalBrake`

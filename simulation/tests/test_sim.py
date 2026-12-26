@@ -53,3 +53,33 @@ def test_control_reduces_load_vs_no_control():
     off = control_sim(gain=0.0, delay_s=5)
     on = control_sim(gain=1.0, delay_s=5)
     assert on["final_load_mean"] < off["final_load_mean"]
+
+from vagalbrake_sim import PendantConfig, pendant_steady, pendant_report
+
+def test_pendant_energy_balance():
+    r = pendant_steady(PendantConfig(power_w=0.25, kapton_wraps=3))
+    assert abs(r["heat_outside_w"] + r["heat_to_skin_w"] - 0.25) < 0.002
+
+def test_pendant_kapton_wrap_weak_for_battery():
+    # Central honest finding: more wraps barely cool the battery in
+    # steady state (battery sits in the heat path to the skin sink),
+    # while the PCB gets hotter.
+    few = pendant_steady(PendantConfig(power_w=0.5, kapton_wraps=1))
+    many = pendant_steady(PendantConfig(power_w=0.5, kapton_wraps=10))
+    assert many["battery_c"] < few["battery_c"]
+    assert few["battery_c"] - many["battery_c"] < 2.0
+    assert many["pcb_c"] > few["pcb_c"] + 3.0
+
+def test_pendant_most_heat_goes_inward_at_default():
+    r = pendant_steady(PendantConfig(power_w=0.25, kapton_wraps=3))
+    assert r["heat_to_skin_w"] > r["heat_outside_w"]
+
+def test_pendant_larger_area_cooler():
+    small = pendant_steady(PendantConfig(area_m2=1e-4))
+    big = pendant_steady(PendantConfig(area_m2=4e-4))
+    assert big["outer_c"] < small["outer_c"]
+    assert big["battery_c"] < small["battery_c"]
+
+def test_pendant_report_shape():
+    rows, variants = pendant_report()
+    assert len(rows) == 20 and len(variants) == 10

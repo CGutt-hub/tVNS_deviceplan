@@ -43,6 +43,26 @@ Was es ausdrücklich **nicht** ist:
 - keine Einladung zum Selbstexperiment — auch nicht „vorsichtig“,
   auch nicht an sich selbst als Forscher.
 
+## Formfaktor und Stufen (Konzept)
+
+- **Formfaktor Ohranhänger** (26.12.2026): Der Hänger enthält die
+  Technik. Nach außen hitzeerzeugend/Wärme-Abfuhr, nach innen nicht
+  hitzeerzeugend, weil dort die Batterie angrenzt; die PCB wird auf
+  der Batterie-Seite zusätzlich in Kapton eingewickelt. Schichtfolge
+  und Modellbefunde: [docs/temperature-sandwich.md](docs/temperature-sandwich.md),
+  [simulation/README.md](simulation/README.md).
+- **Spätere Stufe Smartwatch-Kopplung:** Details der Erkennung und
+  Regelung hängen konzeptionell an einer Kopplung zu einer Smartwatch
+  (z. B. Puls-/Zustandsproxys). Vision als Forschungsprogramm, nicht
+  als Produktversprechen: Aufregung etwa vor einer Präsentation
+  erkennen und gegenregulieren, damit ordentliches Denken möglich
+  bleibt statt Fight-Flight-Freeze. Ob Erkennung valide, Regelung
+  stabil und Wirkung überhaupt vorhanden ist, müsste erst — mit
+  Experten und Ethik — getestet werden, wenn es soweit ist.
+  Physiologische Wirksamkeit ist nicht belegt und wird nicht
+  behauptet; Reihenfolge bleibt Sicherheit/Thermik/Regelung als
+  Modell, dann empirische Prüfung.
+
 ## Name und Repository
 
 Der Konzeptname **vagalBrake** wurde am 26.12.2026 angenommen.

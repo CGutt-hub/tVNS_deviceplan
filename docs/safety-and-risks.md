@@ -85,6 +85,39 @@ Diese Punkte sind offene Risikofragen, keine Gebrauchshinweise:
 - Wärme an der Haut ist selbst ein Risiko (siehe Abschnitt 3) und
   kein Nebeneffekt, den man wegdesignen kann, ohne ihn zu messen.
 
+### 5.0 Formfaktor Ohranhänger — zusätzliche thermische Risikofelder
+
+Formfaktor (26.12.2026): Ohranhänger, außen hitzeerzeugend, innen
+Batterie, PCB zur Batterie-Seite in Kapton gewickelt. Daraus folgen
+eigene, offene Risikofragen (Modellbefunde in
+[../simulation/README.md](../simulation/README.md), Abschnitt 0;
+Annahmen, keine Messwerte, keine Freigabe):
+
+- **Heiße Außenfläche:** Die nach außen gerichtete Seite ist
+  absichtlich die warme Seite — Kontakt- und Verbrennungsfrage bei
+  Berührung (eigene Hand, andere Personen, Kinder, Textilien),
+  inklusive Fehlerfall mit maximaler Wärme. Referenzwerte ersetzt
+  keine qualifizierte Grenzwertfestlegung.
+- **Batterie innen nahe Haut:** Die Zelle liegt auf der Körperseite;
+  Zellfehler, Aufblähen oder thermisches Durchgehen träfen die
+  hautnahe Seite. Mechanischer Schutz, Zellchemie und Fehlerverhalten
+  sind offene Fragen, keine gelösten Punkte.
+- **Grenzen der Kapton-Wicklung:** Elektrische Isolierung und
+  Hitzebeständigkeit sind nicht dasselbe wie thermischer Schutz der
+  Batterie. Dünne Wicklungen sind im Modell ein schwacher
+  Wärmewiderstand; die Batterie bleibt im Wärmepfad zur Haut.
+  Klebstoffe, Kanten, Scheuern, Feuchtigkeit/Schweiß und Alterung
+  der Wicklung sind ungeprüft.
+- **Intermittierender Kontakt:** Ein Hänger berührt die Haut nicht
+  konstant. Hängt er frei, fehlt die Hauptsenke; liegt er an, geht
+  Wärme in die Haut. Beide Zustände und der Wechsel sind zu
+  bewerten, nicht nur der Idealzustand.
+- **Smartwatch-Kopplung als spätere Stufe:** Erkennung von Aufregung
+  und dynamische Gegenregulation (Forschungsvision) werfen
+  Fehlklassifikation, Verzögerung, Datenschutz physiologischer
+  Daten und sicheres Verhalten bei falscher/ausbleibender Auslösung
+  auf — unbeantwortet, siehe Abschnitt 4 und 6.
+
 ### 5.1 Vorhandenes Schutzkonzept: Opfer-Widerstand (sacrificial resistor)
 
 Von Cagatay eingebracht und hier als vorhandenes Konzept dokumentiert

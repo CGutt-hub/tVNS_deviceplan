@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""vagalBrake concept simulation: thermal sandwich, protection fault
-behaviour, and abstract control-loop stability.
+"""vagalBrake concept simulation: ear-pendant thermal sandwich,
+protection fault behaviour, and abstract control-loop stability.
 
 MODEL, NOT MEASUREMENT. Every material value below is a labelled
 assumption (typical literature order of magnitude), not a measured
@@ -65,9 +65,9 @@ def thermal_network(cfg: ThermalConfig):
              3: (cfg.battery_r_to_ambient, cfg.ambient_c)}
     return edges, caps, sinks
 
-def solve_steady(edges, sinks, power_w, n=4):
+def solve_steady(edges, sinks, power_w, n=4, power_node=0):
     # Gaussian elimination on conductance matrix
-    G = [[0.0]*n for _ in range(n)]; b = [0.0]*n; b[0] = power_w
+    G = [[0.0]*n for _ in range(n)]; b = [0.0]*n; b[power_node] = power_w
     for i, j, r in edges:
         g = 1.0/r; G[i][i] += g; G[j][j] += g; G[i][j] -= g; G[j][i] -= g
     for i, (r, t) in sinks.items():
@@ -111,6 +111,93 @@ def thermal_report():
     # discussions often reference ~43 C; Li-ion cells commonly rated to
     # 60 C discharge in datasheets. Both must be qualified by experts.
     return rows
+
+
+# ------------------------------------------------- ear-pendant thermal model
+@dataclass
+class PendantConfig:
+    """Ear-pendant form factor (Cagatay, 2026-12-26): the pendant holds
+    the electronics; the outward-facing side is the heat-generating /
+    heat-rejecting side, the inward side is not heat-generating because
+    the battery sits there. The PCB is additionally wrapped in Kapton
+    on the battery-facing side.
+
+    Layer order outside -> inside:
+      outer surface (convection+radiation to ambient)
+      -> outer shell -> PCB (power injected here)
+      -> Kapton wrap (n layers) -> battery
+      -> inner housing -> inner surface (contact to skin sink)
+
+    Every number is a labelled ASSUMPTION, not a measurement.
+    """
+    area_m2: float = 2e-4            # 2 cm^2 pendant face, ASSUMPTION
+    power_w: float = 0.25            # PCB dissipation, swept
+    ambient_c: float = 25.0
+    skin_sink_c: float = 33.0        # skin surface boundary, ASSUMPTION
+    h_eff: float = 12.0              # W/(m^2 K) natural convection +
+                                     # radiation, ASSUMPTION (still air)
+    outer_area_factor: float = 2.5   # total exposed area / face area
+                                     # (both sides + edges), ASSUMPTION
+    kapton_wraps: int = 3            # layers on battery-facing PCB side
+    kapton_layer_m: float = 50e-6    # film+adhesive per wrap, ASSUMPTION
+    skin_contact_r: float = 15.0     # K/W pendant-to-ear contact,
+                                     # ASSUMPTION (poorer than a patch;
+                                     # pendant contact is intermittent)
+    outer_shell: Layer = field(default_factory=lambda: SILICONE(0.0005))
+    inner_housing: Layer = field(default_factory=lambda: SILICONE(0.001))
+
+def pendant_network(cfg: PendantConfig):
+    """Nodes: 0 outer surface, 1 PCB, 2 battery, 3 inner surface.
+    Power injected at node 1. Outer surface drains to ambient by
+    convection/radiation; inner surface drains to the skin sink."""
+    A = cfg.area_m2
+    kapton = KAPTON(cfg.kapton_wraps * cfg.kapton_layer_m)
+    r_conv = 1.0 / (cfg.h_eff * cfg.outer_area_factor * A)
+    edges = [
+        (0, 1, cfg.outer_shell.resistance(A)),
+        (1, 2, kapton.resistance(A)),
+        (2, 3, cfg.inner_housing.resistance(A)),
+    ]
+    sinks = {0: (r_conv, cfg.ambient_c),
+             3: (cfg.skin_contact_r, cfg.skin_sink_c)}
+    return edges, sinks, r_conv
+
+def pendant_steady(cfg: PendantConfig):
+    edges, sinks, r_conv = pendant_network(cfg)
+    outer, pcb, batt, inner = solve_steady(edges, sinks, cfg.power_w,
+                                           power_node=1)
+    q_out = (outer - cfg.ambient_c) / r_conv          # W rejected outside
+    q_skin = (inner - cfg.skin_sink_c) / cfg.skin_contact_r
+    return dict(power_w=cfg.power_w, kapton_wraps=cfg.kapton_wraps,
+                area_cm2=round(cfg.area_m2 * 1e4, 2),
+                outer_c=round(outer, 1), pcb_c=round(pcb, 1),
+                battery_c=round(batt, 1), inner_c=round(inner, 1),
+                heat_outside_w=round(q_out, 3),
+                heat_to_skin_w=round(q_skin, 3),
+                kapton_r_k_per_w=round(
+                    KAPTON(cfg.kapton_wraps * cfg.kapton_layer_m)
+                    .resistance(cfg.area_m2), 1),
+                convection_r_k_per_w=round(r_conv, 0))
+
+def pendant_report():
+    """Sensitivity: power x Kapton wraps (default geometry), plus
+    face-area and skin-contact variants at 0.25 W / 3 wraps."""
+    rows = []
+    for wraps in (1, 3, 5, 10, 20):
+        for p in (0.05, 0.1, 0.25, 0.5):
+            rows.append(pendant_steady(PendantConfig(power_w=p,
+                                                     kapton_wraps=wraps)))
+    variants = []
+    for area_cm2 in (1.0, 2.0, 4.0):
+        r = pendant_steady(PendantConfig(area_m2=area_cm2 * 1e-4))
+        r["variant"] = f"face area {area_cm2} cm2"; variants.append(r)
+    for skin_r in (8.0, 15.0, 40.0, 100.0):
+        r = pendant_steady(PendantConfig(skin_contact_r=skin_r))
+        r["variant"] = f"skin contact R {skin_r} K/W"; variants.append(r)
+    for factor in (2.5, 5.0, 10.0):
+        r = pendant_steady(PendantConfig(outer_area_factor=factor))
+        r["variant"] = f"exposed area x{factor}"; variants.append(r)
+    return rows, variants
 
 # ------------------------------------------------------- protection faults
 def protection_monte_carlo(trials=20000, seed=42):
@@ -171,14 +258,23 @@ def control_sim(gain=1.0, delay_s=20.0, minutes=30.0, dt=0.5, seed=7,
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--json", action="store_true"); a = ap.parse_args()
     therm = thermal_report(); prot = protection_monte_carlo()
+    pend, pend_var = pendant_report()
     ctrl = [control_sim(gain=g, delay_s=d) for g in (0.5, 1.0, 2.0, 4.0) for d in (5.0, 60.0, 180.0)]
     cfg = ThermalConfig(); hist = simulate_transient(cfg)
-    result = dict(model_not_measurement=True, thermal_steady=therm,
+    result = dict(model_not_measurement=True, pendant_steady=pend,
+                  pendant_variants=pend_var, thermal_steady=therm,
                   thermal_transient_default=[dict(min=m, hot=round(h,1), skin=round(s,2), battery=round(b,1))
                                              for m, h, _i, s, b in hist[::10]],
                   protection=prot, control=ctrl)
     if a.json: print(json.dumps(result, indent=1)); return
     print("vagalBrake simulation — MODEL with labelled assumptions, NOT measurement, NOT medical approval\n")
+    print("EAR-PENDANT thermal steady state (face 2cm2, ambient 25C, skin sink 33C,")
+    print("h_eff 12 W/m2K, exposed area x2.5, skin contact 15 K/W — all assumed):")
+    print(f"{'wraps':>5} {'P[W]':>5} {'outer[C]':>8} {'pcb[C]':>7} {'batt[C]':>8} {'inner[C]':>8} {'q_out[W]':>8} {'q_skin[W]':>9}")
+    for r in pend: print(f"{r['kapton_wraps']:5} {r['power_w']:5} {r['outer_c']:8} {r['pcb_c']:7} {r['battery_c']:8} {r['inner_c']:8} {r['heat_outside_w']:8} {r['heat_to_skin_w']:9}")
+    print("Kapton is an electrical insulator and heat-resistant, but thin wraps are")
+    print("a weak thermal resistance; most heat still flows inward to the skin sink")
+    print("because small-area natural convection is poor. See simulation/README.md.\n")
     print("THERMAL steady state (skin sink 33C, ambient 25C, area 4cm2, all assumed):")
     print(f"{'insulation':16} {'P[W]':>5} {'hot[C]':>7} {'skin[C]':>8} {'battery[C]':>10}")
     for r in therm: print(f"{r['insulation']:16} {r['power_w']:5} {r['hot_c']:7} {r['skin_c']:8} {r['battery_c']:10}")

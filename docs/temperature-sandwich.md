@@ -6,6 +6,41 @@ Alle quantitativen Fragen (Temperaturen, Dicken, Zeiten, Leistungen)
 sind offen und müssten gemessen bzw. qualifiziert festgelegt werden —
 sie werden hier nicht erfunden.
 
+## Formfaktor: Ohranhänger (26.12.2026)
+
+Cagatays Formfaktor: ein **Ohranhänger**, der die Technik enthält.
+
+- **Nach außen gerichtete Seite:** hitzeerzeugend bzw. die Seite, über
+  die Wärme an die Umgebung abgegeben werden soll.
+- **Nach innen gerichtete Seite:** nicht hitzeerzeugend, weil dort
+  die **Batterie** angrenzen soll.
+- **PCB:** wird auf der zur Batterie gerichteten Seite zusätzlich in
+  **Kapton eingewickelt**, um Wärme noch besser von der Batterie zu
+  isolieren.
+
+Schichtfolge außen → innen (Konzept): Außenfläche (Konvektion/
+Strahlung an Umgebung) → Außenschale → PCB → Kapton-Wicklung →
+Batterie → Innengehäuse → Innenfläche (Kontakt zur Haut).
+
+Quantitative Einordnung steht im Simulationsmodell
+([../simulation/README.md](../simulation/README.md), Abschnitt 0;
+Annahmen markiert, keine Messwerte). Kernbefunde des Modells:
+
+- Kapton ist elektrischer Isolator und hitzebeständig, aber dünne
+  Wicklungen sind thermisch ein schwacher Widerstand. Im stationären
+  Zustand kühlt 1 → 10 Wicklungen die Batterie im Modell nur um
+  ~1 K, während die PCB deutlich heißer wird — die Batterie liegt
+  im Wärmepfad zur Haut, ihre Temperatur setzt dieser Pfad.
+- Bei Anhängergröße ist natürliche Konvektion nach außen schlecht;
+  im Modell fließt der größere Teil der Wärme nach innen zur Haut
+  statt nach außen. Wärme-Abfuhr nach außen braucht Fläche/
+  Spreizung und ein kleines Leistungsbudget, nicht nur Wicklung.
+- Schlechter/intermittierender Hautkontakt (Hänger hängt frei)
+  entfernt die Hauptsenke und heizt Batterie und Innenfläche auf.
+
+Offen bleibt alles unter „Was gemessen werden müsste“; die
+Simulation ersetzt keine Messung am Prüfstand/Phantom.
+
 ## Ausgangsproblem
 
 Im Konzept gibt es eine „heiße Seite“: eine Seite des Aufbaus, an der
