@@ -100,6 +100,26 @@ offen, bis sie geklärt sind.
   Gehäuse bei Berührung/Verhaken und Kabel-/Steckerfragen.
 - Elektrodenkontakt bleibt separate Frage, nicht ausgelegt.
 
+### 2026-12-26 — Realistischer Nutzbereich und Fail-Safe (Cagatay)
+
+- Designprinzip: Stimulationsleistung sehr wenig und gedeckelt,
+  volle Geräte-Leistung wird nie genutzt. Oberhalb des
+  vorgeschriebenen Nutzbereichs läuft das Gerät außerhalb des
+  Maßes und darf kaputt gehen (Opfer-Widerstand durchbrennen) —
+  fail-safe statt fail-operational, schützt Bauteile und Träger.
+- Feinsweep Gesamtabwärme 0,01–0,15 W (Modell, Annahmen
+  markiert): definierter Nutzbereich kontinuierlich ≤ 0,10 W
+  (außen 33,8 °C, Batterie 34,0 °C, Margen 9,2 K Berührungs-/
+  26,0 K Batterie-Referenz), 0,10–0,15 W Rand, darüber
+  außerhalb. Duty Cycle starker Hebel (0,25 W Spitze bei 25 %
+  → Batterie 30,9 statt 46,6 °C). Smartwatch-Auslagerung hält
+  Anhänger-Minimum (angenommen 0,02–0,08 W) im Maß; alles lokal
+  (0,15–0,25 W angenommen) ist Rand bzw. außerhalb.
+- Fail-Safe-Prinzip mit ehrlichen Lücken dokumentiert
+  (safety-and-risks 5.3): Fail-Short-Tail-Risiko, Redundanz,
+  unabhängiges Strom-/Dauer-Limit, Offen-Erkennung bleiben
+  Expertenfragen. Keine Schaltung/Parameter ausgelegt.
+
 ## Offene Entscheidungen (Eigentümer)
 
 - [ ] **Repository-Umbenennung** `tVNS_deviceplan` → `vagalBrake`

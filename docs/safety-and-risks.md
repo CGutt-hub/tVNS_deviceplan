@@ -208,6 +208,37 @@ Medizin, Regulatorik/Ethik) geklärt wären, ließe sich von einem
 Sicherheitskonzept sprechen — bis dahin bleibt es eine
 dokumentierte Schutzidee mit benannten Lücken.
 
+### 5.3 Vorgeschriebener Nutzbereich und Fail-Safe-Prinzip
+
+Designprinzip (Cagatay, 26.12.2026): Die Stimulationsleistung ist
+sehr wenig und gedeckelt; die volle Leistung des Geräts wird nie
+genutzt und soll nie genutzt werden. Geht das Gerät über den
+vorgeschriebenen Nutzbereich hinaus, läuft es außerhalb des
+vorgesehenen Maßes und **darf kaputt gehen** — der
+Opfer-Widerstand brennt durch und trennt den Pfad. Das schützt
+Bauteile und Träger: **fail-safe statt fail-operational**. Ein
+Gerät, das im Fehlerfall sicher stirbt, ist das Ziel; ein Gerät,
+das im Fehlerfall weiterläuft, ist es nicht.
+
+Thermisch ist der Nutzbereich im Modell definiert als
+**kontinuierliche Gesamtabwärme ≤ 0,10 W** (gedeckelter
+Stimulationsanteil sehr klein, Elektronik-Overhead dominiert;
+Smartwatch-Auslagerung hält das Anhänger-Minimum im Maß).
+0,10–0,15 W ist der Randbereich, darüber außerhalb des Maßes.
+Modellzahlen und Annahmen:
+[../simulation/README.md](../simulation/README.md), Abschnitt
+„Realistic operating range“. Referenzwerte sind keine Freigabe.
+
+Ehrliche Einordnung: Das Prinzip ist tragfähig, aber es steht und
+fällt mit den Lücken aus 5.2. „Darf kaputt gehen“ schützt nur,
+wenn das Element im Fehlerfall auch wirklich offen ausfällt
+(Fail-Short-Tail-Risiko), wenn Redundanz den Einzelfehler
+abfängt, wenn ein unabhängiges Strom-/Dauer-Limit den
+Normalbetrieb begrenzt und wenn erkannt wird, ob das Element
+bereits offen ist. Ohne diese Klärungen durch Experten bleibt
+Fail-Safe eine Absicht, kein nachgewiesenes Verhalten. Keine
+Schaltung und keine Parameter werden hier ausgelegt.
+
 ## 6. Ethik und Labor-Aufsicht für Forschung
 
 Vor jeder Forschung, die über Papier/Konzept hinausgeht, offen zu

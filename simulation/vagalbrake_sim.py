@@ -242,6 +242,66 @@ def pendant_report():
         r["variant"] = f"exposed area x{factor}"; variants.append(r)
     return rows, variants
 
+# ------------------------------------------- realistic operating range
+# Design principle (Cagatay, 2026-12-26): stimulation power is very
+# small and capped; full device power is never used. Above the
+# prescribed operating range the device is outside its measure and
+# MAY die (sacrificial element opens) -- fail-safe, not
+# fail-operational. That protects components and wearer, provided
+# the fail-safe gaps documented in docs/safety-and-risks.md are
+# closed by experts. Reference values only, NOT approval:
+# ~43 C often cited for prolonged skin contact (here: touch/snag
+# reference for the free-hanging housing), ~60 C Li-ion discharge
+# reference in many datasheets.
+REF_TOUCH_C = 43.0
+REF_BATTERY_C = 60.0
+OPERATING_LIMIT_W = 0.10   # prescribed continuous design condition
+OPERATING_EDGE_W = 0.15    # above: outside prescribed measure
+
+def operating_range_report():
+    """Fine sweep of total dissipation in the realistic operating
+    range. Total dissipation = capped stimulation share (very small,
+    not modelled separately) + electronics overhead. All assumptions
+    as in PendantConfig; scenarios below are labelled assumptions,
+    not measured device values."""
+    rows = []
+    for i in range(1, 16):
+        p = i / 100.0
+        r = pendant_steady(PendantConfig(power_w=p))
+        r["margin_touch_k"] = round(REF_TOUCH_C - max(r["outer_c"], r["inner_c"]), 1)
+        r["margin_battery_k"] = round(REF_BATTERY_C - r["battery_c"], 1)
+        r["zone"] = ("operating" if p <= OPERATING_LIMIT_W
+                     else "edge" if p <= OPERATING_EDGE_W else "outside")
+        rows.append(r)
+    # Duty cycle: mean dissipation = peak*duty (idle neglected,
+    # ASSUMPTION). Steady state at mean power is valid only if the
+    # cycle period is short vs. the pendant thermal time constant;
+    # long bursts approach the continuous-peak temperatures.
+    duty = []
+    for peak in (0.10, 0.25):
+        for d in (0.10, 0.25, 0.50, 1.00):
+            mean = peak * d
+            r = pendant_steady(PendantConfig(power_w=mean))
+            duty.append(dict(peak_w=peak, duty=d, mean_w=round(mean, 4),
+                             outer_c=r["outer_c"], battery_c=r["battery_c"],
+                             inner_c=r["inner_c"],
+                             margin_battery_k=round(REF_BATTERY_C - r["battery_c"], 1)))
+    # Overhead scenarios (ASSUMED totals, not measurements): pendant
+    # minimum with sensing/control/radio offloaded to a smartwatch
+    # vs. everything local in the pendant.
+    overhead = []
+    for label, p in [("pendant minimum, smartwatch offload (assumed)", 0.02),
+                     ("pendant minimum + margin (assumed)", 0.05),
+                     ("pendant minimum, pessimistic (assumed)", 0.08),
+                     ("all local, optimistic (assumed)", 0.15),
+                     ("all local (assumed, outside operating range)", 0.25)]:
+        r = pendant_steady(PendantConfig(power_w=p))
+        overhead.append(dict(scenario=label, power_w=p, outer_c=r["outer_c"],
+                             battery_c=r["battery_c"], inner_c=r["inner_c"],
+                             margin_touch_k=round(REF_TOUCH_C - max(r["outer_c"], r["inner_c"]), 1),
+                             margin_battery_k=round(REF_BATTERY_C - r["battery_c"], 1)))
+    return rows, duty, overhead
+
 # ------------------------------------------------------- protection faults
 def protection_monte_carlo(trials=20000, seed=42):
     """Normalised per-unit fault model of the sacrificial-resistor concept.
@@ -304,7 +364,10 @@ def main():
     pend, pend_var = pendant_report()
     ctrl = [control_sim(gain=g, delay_s=d) for g in (0.5, 1.0, 2.0, 4.0) for d in (5.0, 60.0, 180.0)]
     cfg = ThermalConfig(); hist = simulate_transient(cfg)
-    result = dict(model_not_measurement=True, pendant_steady=pend,
+    op_rows, op_duty, op_overhead = operating_range_report()
+    result = dict(model_not_measurement=True, operating_range=op_rows,
+                  operating_duty_cycle=op_duty, operating_overhead=op_overhead,
+                  pendant_steady=pend,
                   pendant_variants=pend_var, thermal_steady=therm,
                   thermal_transient_default=[dict(min=m, hot=round(h,1), skin=round(s,2), battery=round(b,1))
                                              for m, h, _i, s, b in hist[::10]],
@@ -317,6 +380,21 @@ def main():
     print("components | Kapton | battery | waterproof housing. Both faces to ambient.")
     print(f"{'kap':>4} {'P[W]':>5} {'outer[C]':>8} {'heat[C]':>8} {'pcb[C]':>7} {'nonheat[C]':>10} {'kapton[C]':>9} {'batt[C]':>8} {'inner[C]':>8} {'q_out[W]':>8} {'q_inner[W]':>10}")
     for r in pend: print(f"{r['kapton_layers']:4} {r['power_w']:5} {r['outer_c']:8} {r['heat_c']:8} {r['pcb_c']:7} {r['nonheat_c']:10} {r['kapton_c']:9} {r['battery_c']:8} {r['inner_c']:8} {r['heat_outside_w']:8} {r['heat_inner_face_w']:10}")
+    print("REALISTIC OPERATING RANGE (fine sweep, total dissipation; capped")
+    print("stimulation share is very small, overhead dominates; references only:")
+    print(f"touch ~{REF_TOUCH_C}C, battery ~{REF_BATTERY_C}C, not approval):")
+    print(f"{'P[W]':>5} {'zone':>10} {'outer[C]':>8} {'heat[C]':>8} {'batt[C]':>8} {'inner[C]':>8} {'margTouch[K]':>12} {'margBatt[K]':>11}")
+    for r in op_rows: print(f"{r['power_w']:5} {r['zone']:>10} {r['outer_c']:8} {r['heat_c']:8} {r['battery_c']:8} {r['inner_c']:8} {r['margin_touch_k']:12} {r['margin_battery_k']:11}")
+    print(f"Design condition: continuous total <= {OPERATING_LIMIT_W} W; "
+          f"{OPERATING_LIMIT_W}-{OPERATING_EDGE_W} W edge; above = outside prescribed")
+    print("measure, fail-safe (sacrificial element may open, device may die).\n")
+    print("Duty cycle (mean power, idle neglected, short cycle assumed):")
+    for d in op_duty: print(f"  peak {d['peak_w']}W duty {d['duty']:.0%} mean {d['mean_w']}W: "
+                            f"outer {d['outer_c']}C battery {d['battery_c']}C inner {d['inner_c']}C")
+    print("Overhead scenarios (assumed totals, not measurements):")
+    for o in op_overhead: print(f"  {o['scenario']}: {o['power_w']}W outer {o['outer_c']}C "
+                                f"battery {o['battery_c']}C inner {o['inner_c']}C")
+    print()
     print("Waterproof housing is a thermal resistance in both directions; thin")
     print("Kapton is a weak thermal resistance. See simulation/README.md.\n")
     print("THERMAL steady state (skin sink 33C, ambient 25C, area 4cm2, all assumed):")

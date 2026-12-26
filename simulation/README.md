@@ -71,6 +71,61 @@ Compact carries thermally only at a small power budget
 spreading and housing conduction are the levers, Kapton count is
 not. Reference values only — experts qualify real limits.
 
+### Realistic operating range (fine sweep, 2026-12-26)
+
+Design principle (Cagatay): stimulation power is very small and
+capped; full device power is never used. Total dissipation is
+therefore dominated by electronics overhead, not by the capped
+stimulation share (not modelled separately). Above the prescribed
+operating range the device is outside its measure and **may die**
+(sacrificial element opens) — fail-safe, not fail-operational;
+see [../docs/safety-and-risks.md](../docs/safety-and-risks.md)
+section 5.3. Fine sweep 0.01–0.15 W total dissipation, same
+assumptions as above; margins to reference values only (~43 °C
+touch/snag reference, ~60 °C Li-ion discharge reference — not
+approval):
+
+| P [W] | zone | outer | heat | battery | inner | margin touch | margin battery |
+|---|---|---|---|---|---|---|---|
+| 0.01 | operating | 26.3 | 26.5 | 26.5 | 26.4 | 16.6 K | 33.5 K |
+| 0.02 | operating | 27.2 | 27.5 | 27.3 | 27.2 | 15.8 K | 32.7 K |
+| 0.03 | operating | 28.0 | 28.4 | 28.2 | 27.9 | 15.0 K | 31.8 K |
+| 0.04 | operating | 28.8 | 29.4 | 29.0 | 28.6 | 14.2 K | 31.0 K |
+| 0.05 | operating | 29.7 | 30.4 | 29.8 | 29.3 | 13.3 K | 30.2 K |
+| 0.06 | operating | 30.5 | 31.3 | 30.7 | 30.0 | 12.5 K | 29.3 K |
+| 0.07 | operating | 31.3 | 32.3 | 31.5 | 30.7 | 11.7 K | 28.5 K |
+| 0.08 | operating | 32.2 | 33.2 | 32.4 | 31.4 | 10.8 K | 27.6 K |
+| 0.09 | operating | 33.0 | 34.2 | 33.2 | 32.2 | 10.0 K | 26.8 K |
+| 0.10 | operating | 33.8 | 35.1 | 34.0 | 32.9 | 9.2 K | 26.0 K |
+| 0.11 | edge | 34.7 | 36.1 | 34.9 | 33.6 | 8.3 K | 25.1 K |
+| 0.12 | edge | 35.5 | 37.1 | 35.7 | 34.3 | 7.5 K | 24.3 K |
+| 0.13 | edge | 36.3 | 38.0 | 36.6 | 35.0 | 6.7 K | 23.4 K |
+| 0.14 | edge | 37.2 | 39.0 | 37.4 | 35.7 | 5.8 K | 22.6 K |
+| 0.15 | edge | 38.0 | 39.9 | 38.2 | 36.4 | 5.0 K | 21.8 K |
+
+**Defined operating range (design condition, model): continuous
+total dissipation ≤ 0.10 W** — at the limit outer 33.8 °C, battery
+34.0 °C, margins 9.2 K (touch reference) and 26.0 K (battery
+reference). 0.10–0.15 W is the edge (margins erode but stay
+positive in the model); above 0.15 W is outside the prescribed
+measure — fail-safe territory, not a design target. At 0.25 W
+the touch reference is already exceeded (outer 46.3 °C).
+
+Duty cycle (mean power, idle neglected, short cycle vs. thermal
+time constant assumed; long bursts approach continuous-peak
+temperatures): peak 0.25 W at 25 % duty = 0.0625 W mean → battery
+30.9 °C instead of 46.6 °C continuous; peak 0.1 W at 50 % duty =
+0.05 W mean → battery 29.8 °C. Intermittent operation is a strong
+thermal lever, provided burst length stays short.
+
+Overhead scenarios (assumed totals, not measurements): pendant
+minimum with smartwatch offload 0.02 W → battery 27.3 °C; with
+margin 0.05 W → 29.8 °C; pessimistic 0.08 W → 32.4 °C — all
+inside the operating range. Everything local, optimistic 0.15 W
+→ 38.2 °C (edge); everything local 0.25 W → 46.6 °C (outside).
+Offloading sensing/control/radio to the smartwatch is what keeps
+the pendant minimum inside the prescribed measure.
+
 ## 1. Thermal sandwich, earlier patch geometry (RC network, kept for comparison)
 
 Nodes: hot side → interlayer → insulation → skin side (sink 33 °C,
@@ -125,8 +180,10 @@ alone, is the stability budget. No efficacy claim whatsoever.
   oscillation guard (gain scheduling / rate limit) as concept.
 - Everything in ../docs/safety-and-risks.md remains binding.
 
-Curriculum warm-up: [WARMUP.md](WARMUP.md). Tests: 15, all green
+Curriculum warm-up: [WARMUP.md](WARMUP.md). Tests: 18, all green
 (analytic ΔT, transient→steady convergence, energy balance,
 insulation ordering, redundancy, control stability, pendant energy
 balance, Kapton weakness, no-skin-sink both-faces split, area scaling, exact
-layer-order temperature ordering, housing thickness trapping heat).
+layer-order temperature ordering, housing thickness trapping heat,
+operating-range sweep/margins, duty-cycle mean power, overhead
+offload ordering).

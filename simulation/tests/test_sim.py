@@ -104,3 +104,28 @@ def test_pendant_thicker_housing_traps_heat():
     metal = pendant_steady(PendantConfig(housing=HOUSING_TITANIUM(0.0005), housing_inner=HOUSING_TITANIUM(0.0005)))
     assert thick["battery_c"] > thin["battery_c"] + 3.0
     assert metal["battery_c"] < thin["battery_c"]
+
+from vagalbrake_sim import operating_range_report, OPERATING_LIMIT_W
+
+def test_operating_range_sweep_and_margins():
+    rows, duty, overhead = operating_range_report()
+    assert len(rows) == 15
+    assert rows[0]["power_w"] == 0.01 and rows[-1]["power_w"] == 0.15
+    # monotonic heating, positive margins throughout operating range
+    assert all(b["battery_c"] > a["battery_c"] for a, b in zip(rows, rows[1:]))
+    assert all(r["margin_touch_k"] > 0 and r["margin_battery_k"] > 0 for r in rows)
+    at_limit = [r for r in rows if r["power_w"] == OPERATING_LIMIT_W][0]
+    assert at_limit["zone"] == "operating" and at_limit["battery_c"] < 40.0
+    assert rows[-1]["zone"] == "edge"
+
+def test_operating_duty_cycle_mean_power():
+    rows, duty, overhead = operating_range_report()
+    quarter = [d for d in duty if d["peak_w"] == 0.25 and d["duty"] == 0.25][0]
+    assert abs(quarter["mean_w"] - 0.0625) < 1e-9
+    continuous = [d for d in duty if d["peak_w"] == 0.25 and d["duty"] == 1.0][0]
+    assert quarter["battery_c"] < continuous["battery_c"] - 10.0
+
+def test_operating_overhead_offload_cooler():
+    rows, duty, overhead = operating_range_report()
+    assert overhead[0]["battery_c"] < overhead[-1]["battery_c"]
+    assert overhead[0]["margin_battery_k"] > 25.0
