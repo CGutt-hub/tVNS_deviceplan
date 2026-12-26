@@ -87,6 +87,8 @@ offene Entscheidung markiert.
   und hier nicht als Anleitung ausgebaut, optimiert oder freigegeben.
   Einordnung, Lücken und offene Fragen dazu:
   [docs/existing-stim-plan.md](docs/existing-stim-plan.md).
+  Auswertung und Abgleich mit dem heutigen Stand (2026-12-26):
+  [docs/originalplan-abgleich.md](docs/originalplan-abgleich.md).
 - Letzter inhaltlicher Stand vor dieser Dokumentation: Januar 2026.
   Ob Teile, Annahmen oder Statusangaben aus dieser Zeit noch stimmen,
   ist **nicht** geprüft und als offen markiert.

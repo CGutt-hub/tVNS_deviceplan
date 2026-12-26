@@ -29,6 +29,17 @@ offen, bis sie geklärt sind.
   optimiert, nicht freigegeben. Einordnung:
   [existing-stim-plan.md](existing-stim-plan.md).
 
+### 2026-12-26 — Korrektur: Originalplan erst jetzt ausgewertet
+
+- Cagatay stellte klar: `Stim plan.txt` ist sein konstruierter Plan,
+  den Mneme hätte korrigieren und optimieren sollen. Er wurde bis
+  hierhin nur als Bestand eingeordnet, nicht ausgewertet — Fehler.
+- Auswertung und Abgleich jetzt in
+  [originalplan-abgleich.md](originalplan-abgleich.md): ESP32
+  SuperMini ist im Originalplan enthalten, Bauteile teils besorgt,
+  Monitoring stark, Schutzschichten und Thermik fehlten, Batterie-
+  Shielding widerspricht Schichtfolge (Fachprüfung).
+
 ### 2026-12-26 — Ordnerstruktur vorbereitet, leer
 
 - `hardware/kicad/`, `hardware/fabrication/` und `mechanical/` sind
