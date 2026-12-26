@@ -90,7 +90,9 @@ Diese Punkte sind offene Risikofragen, keine Gebrauchshinweise:
 Formfaktor (26.12.2026), exakte Schichtfolge außen → innen
 (Cagatays Korrektur): **Wasserfestes Gehäuse – Hitzebauteile –
 PCB – Nicht-Hitze-Bauteile – Kapton – Batterie – Wasserfestes
-Gehäuse** (hautseitig). Daraus folgen
+Gehäuse**. Der Anhänger berührt die Haut nicht, er hängt an
+einem Haken am Ohrloch; ein einsteckbares Kabel führt die
+Elektroden zum Ohr (separate Kontaktfrage). Daraus folgen
 eigene, offene Risikofragen (Modellbefunde in
 [../simulation/README.md](../simulation/README.md), Abschnitt 0;
 Annahmen, keine Messwerte, keine Freigabe):
@@ -100,14 +102,22 @@ Annahmen, keine Messwerte, keine Freigabe):
   Berührung (eigene Hand, andere Personen, Kinder, Textilien),
   inklusive Fehlerfall mit maximaler Wärme. Referenzwerte ersetzt
   keine qualifizierte Grenzwertfestlegung.
-- **Batterie innen nahe Haut:** Die Zelle liegt auf der Körperseite;
-  Zellfehler, Aufblähen oder thermisches Durchgehen träfen die
-  hautnahe Seite. Mechanischer Schutz, Zellchemie und Fehlerverhalten
-  sind offene Fragen, keine gelösten Punkte.
+- **Heißer frei hängender Anhänger:** Ohne Hautsenke wird das
+  Gehäuse im Modell bei 0,25 W außen 46,3 °C / innen 43,6 °C,
+  bei 0,5 W über 60 °C. Berührung, Verhaken in Kleidung/Haaren,
+  Anliegen an der Haut im Fehler-/Bewegungsfall und Kinderhände
+  sind zu bewerten; kein Dauerkontakt ist nicht dasselbe wie kein
+  Kontakt.
+- **Haken und Kabel:** Zug am Ohrloch, Hakenbruch/-verlust,
+  Kabelzug und -bruch, Steckverbindung (wasserdicht? Zugentlastung?
+  Fehlstecken?), Kabel als unbeabsichtigte Wärmebrücke zum Ohr.
+  Elektrodenkontakt selbst ist separate Risikofrage (Abschnitt 3),
+  hier nicht ausgelegt.
 - **Grenzen der Kapton-Schicht:** Elektrische Isolierung und
   Hitzebeständigkeit sind nicht dasselbe wie thermischer Schutz der
   Batterie. Dünne Lagen sind im Modell ein schwacher
-  Wärmewiderstand; die Batterie bleibt im Wärmepfad zur Haut.
+  Wärmewiderstand; ohne Hautsenke setzt Konvektion an beiden
+  Gehäuseseiten die Batterietemperatur.
   Klebstoffe, Kanten, Scheuern, Feuchtigkeit/Schweiß und Alterung
   sind ungeprüft.
 - **Wasserdichtigkeit vs. Wärmeabfuhr:** Ein wasserfestes Gehäuse
@@ -116,13 +126,14 @@ Annahmen, keine Messwerte, keine Freigabe):
   deutlich. Dichtungsversagen, Schweiß/Feuchtigkeit im Gehäuse,
   Korrosion und Druckausgleich sind offene Fragen; keine
   Schutzart (IP) ist behauptet oder geprüft.
-- **Batterie zwischen Kapton und Innengehäuse:** Die Zelle liegt
-  hautnah hinter dünnem Gehäuse; mechanischer Schutz, Aufblähen
-  gegen die Gehäusewand und Dichtungsdruck sind ungeklärt.
-- **Intermittierender Kontakt:** Ein Hänger berührt die Haut nicht
-  konstant. Hängt er frei, fehlt die Hauptsenke; liegt er an, geht
-  Wärme in die Haut. Beide Zustände und der Wechsel sind zu
-  bewerten, nicht nur der Idealzustand.
+- **Batterie zwischen Kapton und Innengehäuse:** Zelle im frei
+  hängenden, wasserdichten Gehäuse; mechanischer Schutz bei
+  Sturz/Schwingen, Aufblähen gegen die Gehäusewand,
+  Dichtungsdruck und Wärmeabfuhr ohne Hautsenke sind ungeklärt.
+- **Kein Hautkontakt als Annahme:** Die Thermik rechnet ohne
+  Hautsenke. Berührt der heiße Anhänger doch Haut (Bewegung,
+  Liegen, Verhaken), ist das ein eigener Zustand mit eigener
+  Bewertung, nicht der Normalfall des Modells.
 - **Smartwatch-Kopplung als spätere Stufe:** Erkennung von Aufregung
   und dynamische Gegenregulation (Forschungsvision) werfen
   Fehlklassifikation, Verzögerung, Datenschutz physiologischer

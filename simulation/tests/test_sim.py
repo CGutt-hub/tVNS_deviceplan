@@ -58,21 +58,25 @@ from vagalbrake_sim import PendantConfig, pendant_steady, pendant_report
 
 def test_pendant_energy_balance():
     r = pendant_steady(PendantConfig(power_w=0.25, kapton_layers=3))
-    assert abs(r["heat_outside_w"] + r["heat_to_skin_w"] - 0.25) < 0.002
+    assert abs(r["heat_outside_w"] + r["heat_inner_face_w"] + r["heat_hook_cable_w"] - 0.25) < 0.002
 
 def test_pendant_kapton_wrap_weak_for_battery():
     # Central honest finding: more wraps barely cool the battery in
-    # steady state (battery sits in the heat path to the skin sink),
+    # steady state (no skin sink; both faces convect to ambient),
     # while the PCB gets hotter.
     few = pendant_steady(PendantConfig(power_w=0.5, kapton_layers=1))
     many = pendant_steady(PendantConfig(power_w=0.5, kapton_layers=10))
     assert many["battery_c"] < few["battery_c"]
     assert few["battery_c"] - many["battery_c"] < 2.0
-    assert many["pcb_c"] > few["pcb_c"] + 3.0
+    assert many["pcb_c"] > few["pcb_c"] + 2.0
 
-def test_pendant_most_heat_goes_inward_at_default():
+def test_pendant_no_skin_sink_both_faces_to_ambient():
+    # Hook-hung, no skin contact: both faces reject to ambient,
+    # hook/cable bridge negligible at assumed 1000 K/W.
     r = pendant_steady(PendantConfig(power_w=0.25, kapton_layers=3))
-    assert r["heat_to_skin_w"] > r["heat_outside_w"]
+    assert r["heat_outside_w"] > 0.05 and r["heat_inner_face_w"] > 0.05
+    assert abs(r["heat_hook_cable_w"]) < 0.02
+    assert r["inner_c"] > 30.0  # hotter than old skin-sink model (35.3 inner was sink-cooled; now ambient only)
 
 def test_pendant_larger_area_cooler():
     small = pendant_steady(PendantConfig(area_m2=1e-4))
@@ -82,7 +86,7 @@ def test_pendant_larger_area_cooler():
 
 def test_pendant_report_shape():
     rows, variants = pendant_report()
-    assert len(rows) == 20 and len(variants) == 15
+    assert len(rows) == 20 and len(variants) == 17
 
 
 def test_pendant_exact_layer_order_temperatures():

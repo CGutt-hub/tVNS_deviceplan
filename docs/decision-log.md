@@ -82,6 +82,24 @@ offen, bis sie geklärt sind.
   Gehäusedicke/-material ist Hebel, Kapton-Anzahl kaum.
   Wasserdicht = thermisch geschlossen in beide Richtungen.
 
+### 2026-12-26 — Anhänger ohne Hautkontakt: Haken + Kabel (Cagatay)
+
+- Korrektur: Der Anhänger berührt die Haut **nicht**. Er hängt an
+  einem Haken am Ohrloch; ein einsteckbares Kabel führt die
+  Elektroden zum Ohr. Kompakt, kein Klotz am Ohr, als Designziel.
+- Damit ist die Hautsenke/Hautkontakt-Randbedingung der Thermik
+  (Commits f98685a, f44c786) ersetzt: Wärme geht nur über
+  Konvektion/Strahlung beider Gehäuseseiten an die Umgebung,
+  Haken/Kabel allenfalls als kleine Wärmebrücken.
+- Modellbefund ohne Hautsenke (Annahmen markiert): 0,05 W Batterie
+  29,8 °C, 0,1 W 34,0 °C, 0,25 W außen 46,3 °C / Batterie
+  46,6 °C / innen 43,6 °C, 0,5 W Batterie 67,6 °C. Kompakt trägt
+  thermisch nur bei kleinem Leistungsbudget; Fläche/Spreizung/
+  Gehäuseleitung sind Hebel, Kapton-Anzahl nicht. Kein
+  Dauerkontakt-Risiko durch den Anhänger selbst, dafür heißes
+  Gehäuse bei Berührung/Verhaken und Kabel-/Steckerfragen.
+- Elektrodenkontakt bleibt separate Frage, nicht ausgelegt.
+
 ## Offene Entscheidungen (Eigentümer)
 
 - [ ] **Repository-Umbenennung** `tVNS_deviceplan` → `vagalBrake`

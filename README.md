@@ -46,9 +46,12 @@ Was es ausdrücklich **nicht** ist:
 ## Formfaktor und Stufen (Konzept)
 
 - **Formfaktor Ohranhänger** (26.12.2026): Der Hänger enthält die
-  Technik. Exakte Schichtfolge außen → innen: **Wasserfestes
-  Gehäuse – Hitzebauteile – PCB – Nicht-Hitze-Bauteile – Kapton –
-  Batterie – Wasserfestes Gehäuse** (hautseitig). Schichtfolge
+  Technik, **berührt die Haut nicht** — er hängt an einem Haken am
+  Ohrloch, ein einsteckbares Kabel führt die Elektroden zum Ohr.
+  Kompakt, kein Klotz am Ohr, als Designziel. Exakte Schichtfolge
+  außen → innen: **Wasserfestes Gehäuse – Hitzebauteile – PCB –
+  Nicht-Hitze-Bauteile – Kapton – Batterie – Wasserfestes
+  Gehäuse**. Schichtfolge
   und Modellbefunde: [docs/temperature-sandwich.md](docs/temperature-sandwich.md),
   [simulation/README.md](simulation/README.md).
 - **Spätere Stufe Smartwatch-Kopplung:** Details der Erkennung und

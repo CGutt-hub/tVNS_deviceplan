@@ -13,62 +13,63 @@ python3 vagalbrake_sim.py --json   # machine-readable
 python3 -c "import tests.test_sim as t; [f() for k,f in vars(t).items() if k.startswith('test_')]"
 ```
 
-## 0. Ear-pendant form factor, exact layer order (corrected 2026-12-26)
+## 0. Ear pendant on hook, no skin contact (corrected 2026-12-26)
 
-Form factor per Cagatay: an **ear pendant** holding the electronics.
-**Exact layer order outside -> inside (Cagatay's correction,
-superseding the earlier wrong order outer shell -> PCB -> Kapton
-wrap -> battery -> inner housing):**
+Form factor per Cagatay: an **ear pendant** holding the electronics,
+**hanging on a hook at the ear piercing — it does NOT touch the
+skin.** A plug-in cable leads the electrodes to the ear (electrode
+contact is a separate question, not designed here). This supersedes
+the skin-sink boundary of commits f98685a/f44c786: the former main
+path (0.155 W into skin at 0.25 W) no longer exists.
+
+**Exact layer order outside -> inside:**
 
 > **waterproof housing | heat-generating components | PCB |
 > non-heat components | Kapton | battery | waterproof housing**
-> (skin side)
 
-Heat components sit directly at the outer waterproof housing (heat
-rejection outward); the battery sits between Kapton and the inner
-waterproof housing, close to skin. **Waterproof also means
-thermally closed:** the housing (plastic assumed k=0.20 W/(m·K),
-1 mm default = 25 K/W at 2 cm²; seal/IP is a concept, no rating
-claimed) is a thermal resistance in both directions.
-Labelled assumptions: face area 2 cm², ambient 25 °C, skin sink
-33 °C, h_eff 12 W/(m²K) still air, exposed area x2.5, Kapton
-50 µm/layer at k=0.12, skin contact 15 K/W, power split 80 % heat
-components / 20 % non-heat components. No measured values.
+Both housing faces reject heat to ambient by natural convection +
+radiation (h_eff 12 W/(m²K) assumed, exposed area x2.5 per face
+assumed, face 2 cm², ambient 25 °C, power split 80/20, Kapton
+50 µm/layer k=0.12, plastic housing 1 mm k=0.20). Hook/cable is
+only a small conceptual thermal bridge (1000 K/W assumed to a 33 °C
+ear sink; sensitivity 100–10000 K/W). All labelled assumptions, no
+measured values. Compact, no block at the ear, is the design goal —
+which caps face area and therefore convection.
 
 Steady-state findings (model, assumptions above):
 
-- At 0.25 W / 3 Kapton layers, plastic housing 1 mm: outer surface
-  40.9 °C, heat components 43.3 °C, PCB 41.9 °C, non-heat 40.5 °C,
-  Kapton 40.2 °C, **battery 39.2 °C**, inner surface 35.3 °C.
-  Only 0.095 W leaves outside; **0.155 W flows to the skin sink**.
-  The corrected order helps the battery a little vs. the old model
-  (39.5 -> 39.2 °C) but does not flip the split: small-area natural
-  convection (~167 K/W) is still the bottleneck, not the layer order.
-- At 0.5 W / 3 layers: outer 51.8 °C, heat 55.8 °C, battery
-  46.6 °C, inner 38.1 °C, split 0.161 W out / 0.339 W to skin.
-  At 0.05 W everything stays near skin temperature (battery 33.3 °C).
-- **Housing thickness/material is a real lever, Kapton count is not:**
-  plastic 0.5 -> 2 mm at 0.25 W heats battery 37.3 -> 42.8 °C
-  (waterproof = thermally closed, both directions). Titanium-like
-  metal housing 0.5 mm (assumed k=7) cools battery to 35.5 °C and
-  heat components to 39.8 °C — but a metal shell also spreads heat
-  to the skin side (inner 35.4 °C, q_skin 0.161 W) and raises
-  electrical-isolation/sealing questions. Kapton 1 -> 10 layers at
-  0.5 W cools battery only 46.8 -> 45.9 °C while heat components
-  rise 54.7 -> 59.1 °C.
-- Area/spreading still dominates: face 1 -> 4 cm² at 0.25 W cools
-  battery 44.4 -> 36.2 °C; exposed area x10 flips the split
-  (0.179 W out, 0.071 W to skin, battery 35.8 °C).
-- Poor skin contact backfires: contact R 15 -> 100 K/W heats
-  battery 39.2 -> 47.7 °C, inner surface 44.7 °C.
+- 0.05 W / 3 Kapton: outer 29.7 °C, heat 30.4 °C, battery 29.8 °C,
+  inner 29.3 °C. Compact carries easily at this budget.
+- 0.1 W: outer 33.8 °C, heat 35.1 °C, battery 34.0 °C, inner
+  32.9 °C. Still benign in the model.
+- **0.25 W: outer 46.3 °C, heat 49.5 °C, PCB 48.6 °C, battery
+  46.6 °C, inner 43.6 °C; split 0.128 W outer face / 0.111 W inner
+  face / 0.011 W hook-cable.** Without the skin sink the pendant is
+  much hotter than the superseded model (battery 39.2 -> 46.6 °C).
+  No prolonged-contact risk from the pendant itself (it hangs
+  free), but touch/snagging and battery temperature become the
+  questions.
+- 0.5 W: outer 67.2 °C, heat 73.5 °C, battery 67.6 °C, inner
+  61.4 °C — beyond the ~60 °C Li-ion discharge reference of many
+  datasheets. Compact does not carry at 0.5 W in this model.
+- Sensitivities at 0.25 W: face 1 -> 4 cm² cools battery
+  65.5 -> 36.2 °C (area is the lever, but compactness caps it);
+  h_eff 6 -> 20 cools battery 63.6 -> 39.1 °C (still air vs.
+  movement — do not design on the optimistic end); exposed area
+  x10 (spreader concept) battery 36.6 °C; titanium-like housing
+  0.5 mm battery 43.5 °C vs. plastic 2 mm 49.7 °C; Kapton 1 -> 10
+  layers at 0.5 W cools battery only 68.0 -> 66.1 °C. Hook/cable
+  bridge is negligible unless implausibly conductive (100 K/W
+  would carry 0.058 W and cool battery to 42.3 °C — a metal hook
+  is not a designed heat path and must not become one by accident
+  toward the ear).
 
-Design consequence (concept, not instruction): the exact order is
-thermally coherent (heat at the outer wall, battery last before the
-inner wall), but it only carries at small power budget; outward
-rejection needs area/spreading and a housing that conducts outward
-without cooking the skin side. Reference values only (~43 °C
-prolonged skin contact, ~60 °C Li-ion discharge in many datasheets)
-— experts qualify real limits.
+Design consequence (concept, not instruction): hook-hung removes
+the skin-contact problem and the skin heat sink in one move.
+Compact carries thermally only at a small power budget
+(~0.05–0.1 W benign in model, 0.25 W hot, 0.5 W too hot); area,
+spreading and housing conduction are the levers, Kapton count is
+not. Reference values only — experts qualify real limits.
 
 ## 1. Thermal sandwich, earlier patch geometry (RC network, kept for comparison)
 
@@ -127,5 +128,5 @@ alone, is the stability budget. No efficacy claim whatsoever.
 Curriculum warm-up: [WARMUP.md](WARMUP.md). Tests: 15, all green
 (analytic ΔT, transient→steady convergence, energy balance,
 insulation ordering, redundancy, control stability, pendant energy
-balance, Kapton weakness, inward heat split, area scaling, exact
+balance, Kapton weakness, no-skin-sink both-faces split, area scaling, exact
 layer-order temperature ordering, housing thickness trapping heat).

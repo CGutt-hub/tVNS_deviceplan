@@ -145,13 +145,14 @@ class PendantConfig:
     heat_fraction: float = 0.8       # share at heat components, rest at
                                      # non-heat components, ASSUMPTION
     ambient_c: float = 25.0
-    skin_sink_c: float = 33.0        # skin surface boundary, ASSUMPTION
+    ear_sink_c: float = 33.0         # hook/cable bridge sink, ASSUMPTION
     h_eff: float = 12.0              # W/(m^2 K) natural convection +
                                      # radiation, ASSUMPTION (still air)
     outer_area_factor: float = 2.5   # exposed area / face area, ASSUMPTION
     kapton_layers: int = 3           # Kapton layers PCB-side of battery
     kapton_layer_m: float = 50e-6    # film+adhesive per layer, ASSUMPTION
-    skin_contact_r: float = 15.0     # K/W pendant-to-ear contact, ASSUMPTION
+    inner_area_factor: float = 2.5   # exposed inner face+edges / face, ASSUMPTION
+    hook_cable_r: float = 1000.0     # K/W hook+cable bridge, ASSUMPTION (small)
     housing: Layer = field(default_factory=lambda: HOUSING_PLASTIC(0.001))
     housing_inner: Layer = field(default_factory=lambda: HOUSING_PLASTIC(0.001))
     heat_to_pcb: Layer = field(default_factory=lambda: PCB(0.0008))
@@ -165,6 +166,7 @@ def pendant_network(cfg: PendantConfig):
     A = cfg.area_m2
     kapton = KAPTON(cfg.kapton_layers * cfg.kapton_layer_m)
     r_conv = 1.0 / (cfg.h_eff * cfg.outer_area_factor * A)
+    r_conv_inner = 1.0 / (cfg.h_eff * cfg.inner_area_factor * A)
     edges = [
         (0, 1, cfg.housing.resistance(A)),
         (1, 2, cfg.heat_to_pcb.resistance(A)),
@@ -173,18 +175,24 @@ def pendant_network(cfg: PendantConfig):
         (4, 5, kapton.resistance(A)),
         (5, 6, cfg.housing_inner.resistance(A)),
     ]
-    sinks = {0: (r_conv, cfg.ambient_c),
-             6: (cfg.skin_contact_r, cfg.skin_sink_c)}
+    # No skin contact: both faces to ambient. solve_steady sinks dict
+    # holds one sink per node, so hook/cable bridge is folded into the
+    # inner-face sink as parallel conductance to a weighted sink temp.
+    g_in = 1.0/r_conv_inner; g_hook = 1.0/cfg.hook_cable_r if cfg.hook_cable_r else 0.0
+    r_in_eff = 1.0/(g_in+g_hook)
+    t_in_eff = (g_in*cfg.ambient_c + g_hook*cfg.ear_sink_c)/(g_in+g_hook)
+    sinks = {0: (r_conv, cfg.ambient_c), 6: (r_in_eff, t_in_eff)}
     power = {1: cfg.power_w * cfg.heat_fraction,
              3: cfg.power_w * (1.0 - cfg.heat_fraction)}
-    return edges, sinks, r_conv, power
+    return edges, sinks, (r_conv, r_conv_inner), power
 
 def pendant_steady(cfg: PendantConfig):
-    edges, sinks, r_conv, power = pendant_network(cfg)
+    edges, sinks, (r_conv, r_conv_inner), power = pendant_network(cfg)
     outer, heat, pcb, nonheat, kapton_t, batt, inner = solve_steady(
         edges, sinks, cfg.power_w, n=7, power_by_node=power)
     q_out = (outer - cfg.ambient_c) / r_conv
-    q_skin = (inner - cfg.skin_sink_c) / cfg.skin_contact_r
+    q_inner = (inner - cfg.ambient_c) / r_conv_inner
+    q_hook = (inner - cfg.ear_sink_c) / cfg.hook_cable_r if cfg.hook_cable_r else 0.0
     return dict(power_w=cfg.power_w, kapton_layers=cfg.kapton_layers,
                 area_cm2=round(cfg.area_m2 * 1e4, 2),
                 housing=cfg.housing.name,
@@ -193,7 +201,8 @@ def pendant_steady(cfg: PendantConfig):
                 kapton_c=round(kapton_t, 1), battery_c=round(batt, 1),
                 inner_c=round(inner, 1),
                 heat_outside_w=round(q_out, 3),
-                heat_to_skin_w=round(q_skin, 3),
+                heat_inner_face_w=round(q_inner, 3),
+                heat_hook_cable_w=round(q_hook, 4),
                 housing_r_k_per_w=round(cfg.housing.resistance(cfg.area_m2), 1),
                 kapton_r_k_per_w=round(
                     KAPTON(cfg.kapton_layers * cfg.kapton_layer_m)
@@ -222,9 +231,12 @@ def pendant_report():
     for area_cm2 in (1.0, 2.0, 4.0):
         r = pendant_steady(PendantConfig(area_m2=area_cm2 * 1e-4))
         r["variant"] = f"face area {area_cm2} cm2"; variants.append(r)
-    for skin_r in (8.0, 15.0, 40.0, 100.0):
-        r = pendant_steady(PendantConfig(skin_contact_r=skin_r))
-        r["variant"] = f"skin contact R {skin_r} K/W"; variants.append(r)
+    for hook_r in (100.0, 1000.0, 10000.0):
+        r = pendant_steady(PendantConfig(hook_cable_r=hook_r))
+        r["variant"] = f"hook/cable bridge R {hook_r} K/W"; variants.append(r)
+    for h in (6.0, 12.0, 20.0):
+        r = pendant_steady(PendantConfig(h_eff=h))
+        r["variant"] = f"h_eff {h} W/m2K"; variants.append(r)
     for factor in (2.5, 5.0, 10.0):
         r = pendant_steady(PendantConfig(outer_area_factor=factor))
         r["variant"] = f"exposed area x{factor}"; variants.append(r)
@@ -299,12 +311,12 @@ def main():
                   protection=prot, control=ctrl)
     if a.json: print(json.dumps(result, indent=1)); return
     print("vagalBrake simulation — MODEL with labelled assumptions, NOT measurement, NOT medical approval\n")
-    print("EAR-PENDANT thermal steady state (face 2cm2, ambient 25C, skin sink 33C,")
-    print("h_eff 12 W/m2K, exposed area x2.5, skin contact 15 K/W — all assumed):")
+    print("EAR-PENDANT thermal steady state, NO skin contact (hook-hung, face 2cm2, ambient 25C,")
+    print("h_eff 12 W/m2K, exposed area x2.5 each face, hook/cable bridge 1000 K/W — all assumed):")
     print("Layer order: waterproof housing | heat components | PCB | non-heat")
-    print("components | Kapton | battery | waterproof housing (skin side).")
-    print(f"{'kap':>4} {'P[W]':>5} {'outer[C]':>8} {'heat[C]':>8} {'pcb[C]':>7} {'nonheat[C]':>10} {'kapton[C]':>9} {'batt[C]':>8} {'inner[C]':>8} {'q_out[W]':>8} {'q_skin[W]':>9}")
-    for r in pend: print(f"{r['kapton_layers']:4} {r['power_w']:5} {r['outer_c']:8} {r['heat_c']:8} {r['pcb_c']:7} {r['nonheat_c']:10} {r['kapton_c']:9} {r['battery_c']:8} {r['inner_c']:8} {r['heat_outside_w']:8} {r['heat_to_skin_w']:9}")
+    print("components | Kapton | battery | waterproof housing. Both faces to ambient.")
+    print(f"{'kap':>4} {'P[W]':>5} {'outer[C]':>8} {'heat[C]':>8} {'pcb[C]':>7} {'nonheat[C]':>10} {'kapton[C]':>9} {'batt[C]':>8} {'inner[C]':>8} {'q_out[W]':>8} {'q_inner[W]':>10}")
+    for r in pend: print(f"{r['kapton_layers']:4} {r['power_w']:5} {r['outer_c']:8} {r['heat_c']:8} {r['pcb_c']:7} {r['nonheat_c']:10} {r['kapton_c']:9} {r['battery_c']:8} {r['inner_c']:8} {r['heat_outside_w']:8} {r['heat_inner_face_w']:10}")
     print("Waterproof housing is a thermal resistance in both directions; thin")
     print("Kapton is a weak thermal resistance. See simulation/README.md.\n")
     print("THERMAL steady state (skin sink 33C, ambient 25C, area 4cm2, all assumed):")

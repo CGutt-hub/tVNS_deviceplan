@@ -9,19 +9,26 @@ sie werden hier nicht erfunden.
 ## Formfaktor: Ohranhänger (26.12.2026)
 
 Cagatays Formfaktor: ein **Ohranhänger**, der die Technik enthält.
+Er **berührt die Haut nicht**: Er hängt an einem Haken am Ohrloch,
+und ein einsteckbares Kabel führt die Elektroden zum Ohr
+(Elektrodenkontakt ist eine separate Frage, hier nicht ausgelegt).
+Die frühere Hautsenke/Hautkontakt-Annahme (Commits f98685a,
+f44c786) ist damit ersetzt.
 
 **Exakte Schichtfolge außen → innen (Cagatays Korrektur,
 26.12.2026):**
 
 > **Wasserfestes Gehäuse – Hitzebauteile – PCB –
 > Nicht-Hitze-Bauteile – Kapton – Batterie – Wasserfestes Gehäuse**
-> (hautseitig)
+>
 
 Die frühere Folge (Außenfläche → Außenschale → PCB →
 Kapton-Wicklung → Batterie → Innengehäuse → Innenfläche) war falsch
 und ist ersetzt. Hitzebauteile sitzen direkt am äußeren
 wasserfesten Gehäuse (Wärme-Abfuhr nach außen), die Batterie
-zwischen Kapton und innerem wasserfesten Gehäuse hautnah.
+zwischen Kapton und innerem wasserfesten Gehäuse. Beide
+Gehäuseseiten geben Wärme nur per Konvektion/Strahlung an die
+Umgebung ab; Haken/Kabel sind allenfalls kleine Wärmebrücken.
 Wasserdicht heißt auch thermisch geschlossen: Das Gehäuse ist ein
 Wärmewiderstand in beide Richtungen (Dichtung/IP als Konzept, keine
 Schutzart behauptet).
@@ -30,20 +37,21 @@ Quantitative Einordnung steht im Simulationsmodell
 ([../simulation/README.md](../simulation/README.md), Abschnitt 0;
 Annahmen markiert, keine Messwerte). Kernbefunde des Modells:
 
-- Bei 0,25 W / 3 Kapton-Lagen / Kunststoffgehäuse 1 mm (Annahmen
-  im Simulations-README): Außenfläche 40,9 °C, Hitzebauteile
-  43,3 °C, PCB 41,9 °C, Nicht-Hitze-Bauteile 40,5 °C, Kapton
-  40,2 °C, Batterie 39,2 °C, Innenfläche 35,3 °C; nur 0,095 W
-  geht nach außen, 0,155 W zur Haut. Die korrigierte Folge ist
-  thermisch kohärent, dreht die Aufteilung aber nicht um —
-  Engpass bleibt die Konvektion bei Anhängergröße.
-- Gehäusedicke/-material ist ein echter Hebel, Kapton-Anzahl
-  nicht: Kunststoff 0,5 → 2 mm heizt die Batterie im Modell
-  37,3 → 42,8 °C; Kapton 1 → 10 Lagen kühlt sie bei 0,5 W nur
-  46,8 → 45,9 °C, während Hitzebauteile heißer werden. Kapton
-  bleibt elektrischer Isolator, kein thermischer Schild.
-- Schlechter/intermittierender Hautkontakt (Hänger hängt frei)
-  entfernt die Hauptsenke und heizt Batterie und Innenfläche auf.
+- Ohne Hautsenke (Annahmen im Simulations-README): 0,05 W
+  Batterie 29,8 °C, 0,1 W 34,0 °C, 0,25 W Außenfläche 46,3 °C /
+  Hitzebauteile 49,5 °C / Batterie 46,6 °C / Innenfläche 43,6 °C
+  (Aufteilung 0,128 W außen / 0,111 W innen / 0,011 W
+  Haken-Kabel), 0,5 W Batterie 67,6 °C. Der Anhänger wird ohne
+  Hautpfad deutlich heißer als im ersetzten Modell; kompakt
+  (kein Klotz am Ohr) trägt thermisch nur bei kleinem
+  Leistungsbudget. Dafür entfällt Dauerkontakt-Risiko durch den
+  Anhänger selbst; Berührung/Verhaken und Batterietemperatur
+  werden die Fragen.
+- Fläche, Spreizung, Gehäuseleitung und h_eff sind Hebel,
+  Kapton-Anzahl nicht: Stirnfläche 1 → 4 cm² kühlt die Batterie
+  bei 0,25 W 65,5 → 36,2 °C; Kapton 1 → 10 Lagen bei 0,5 W nur
+  68,0 → 66,1 °C. Kapton bleibt elektrischer Isolator, kein
+  thermischer Schild.
 
 Offen bleibt alles unter „Was gemessen werden müsste“; die
 Simulation ersetzt keine Messung am Prüfstand/Phantom.
