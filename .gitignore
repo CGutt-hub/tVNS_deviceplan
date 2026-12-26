@@ -1,0 +1,23 @@
+# KiCad Arbeits- und Cache-Dateien
+*.kicad_pcb-bak
+*.kicad_sch-bak
+*.kicad_pro-bak
+*-backups/
+fp-info-cache
+*.sch-bak
+*.pro-bak
+_autosave-*
+*.lck
+~*.lck
+
+# KiCad Fertigungs-Zwischenstände (versionierte Stände gehören
+# bewusst nach hardware/fabrication/, nicht als lose Exporte)
+*.gbr
+*.drl
+*.gbrjob
+
+# Allgemein
+.DS_Store
+Thumbs.db
+*.tmp
+*~
