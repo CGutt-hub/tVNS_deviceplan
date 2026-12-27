@@ -6,6 +6,22 @@ offen, bis sie geklärt sind.
 
 ## Entscheidungen
 
+### 2026-12-27 — Shielding: Kapton + Abschirmblech (Vorschlag)
+
+- Cagatay: Kapton und Abschirmblech kombinieren, theoretisch
+  funktionsfähig konstruieren. Neue Schichtfolge außen → innen:
+  **Wasserfestes Gehäuse – Hitzebauteile – PCB –
+  Nicht-Hitze-Bauteile – Kapton – Abschirmblech – Batterie –
+  Wasserfestes Gehäuse**.
+- Batterie-als-Shielding-Widerspruch des Originalplans damit als
+  Vorschlag aufgelöst: Blech schirmt, Kapton trennt thermisch/
+  elektrisch, Batterie bleibt innen. Thermik-Check im 1D-Modell:
+  Blech neutral (0,10 W Batterie 34,0 °C unverändert), Annahmen in
+  temperature-sandwich.md.
+- Offen Fachprüfung: Blechmaterial/-dicke, Erdung, Antennen-
+  Keepout, Kanten-/Zell-Isolierung, Platzbudget, EMV-Messung.
+  Keine Stimulationsparameter, keine Fertigungsfreigabe.
+
 ### 2026-12-26 — Name: vagalBrake
 
 - Der Konzeptname **vagalBrake** wurde angenommen.

@@ -19,14 +19,15 @@ f44c786) ist damit ersetzt.
 26.12.2026):**
 
 > **Wasserfestes Gehäuse – Hitzebauteile – PCB –
-> Nicht-Hitze-Bauteile – Kapton – Batterie – Wasserfestes Gehäuse**
+> Nicht-Hitze-Bauteile – Kapton – Abschirmblech – Batterie –
+> Wasserfestes Gehäuse** (Shielding-Erweiterung 27.12.2026, s. u.)
 >
 
 Die frühere Folge (Außenfläche → Außenschale → PCB →
 Kapton-Wicklung → Batterie → Innengehäuse → Innenfläche) war falsch
 und ist ersetzt. Hitzebauteile sitzen direkt am äußeren
 wasserfesten Gehäuse (Wärme-Abfuhr nach außen), die Batterie
-zwischen Kapton und innerem wasserfesten Gehäuse. Beide
+zwischen Abschirmblech (hinter Kapton) und innerem wasserfesten Gehäuse. Beide
 Gehäuseseiten geben Wärme nur per Konvektion/Strahlung an die
 Umgebung ab; Haken/Kabel sind allenfalls kleine Wärmebrücken.
 Wasserdicht heißt auch thermisch geschlossen: Das Gehäuse ist ein
@@ -55,6 +56,48 @@ Annahmen markiert, keine Messwerte). Kernbefunde des Modells:
 
 Offen bleibt alles unter „Was gemessen werden müsste“; die
 Simulation ersetzt keine Messung am Prüfstand/Phantom.
+
+## Shielding-Lösung: Kapton + Abschirmblech (27.12.2026, Vorschlag)
+
+Der Widerspruch aus dem Originalplan („Battery between ESP32 and
+analog components as shielding“) gegen die thermische Schichtfolge
+ist als **Vorschlag aufgelöst**: Die Batterie muss nicht selbst
+Abschirmung sein. Zwischen Kapton und Batterie liegt ein dünnes
+**Abschirmblech** (z. B. Kupfer-/Nickelsilber-Folie, Material und
+Dicke Fachprüfung). Kapton trennt thermisch und elektrisch zur
+PCB-Seite, das Blech schirmt die Batterie-Seite gegen die
+PCB-/Funk-Seite ab, die Batterie bleibt thermisch getrennt innen.
+
+Theoretische Funktionsbedingungen (Konzept, keine Fertigungsangabe):
+
+- Blech einseitig, niederohmig an PCB-GND angebunden (Erdungskonzept
+  Fachprüfung); ungebundenes Blech wäre Antenne statt Schirm.
+- Elektrische Isolierung Blech ↔ Zelle und Blechkanten (Kapton/
+  Lack), kein Kurzschlussrisiko bei Scheuern, Aufblähen oder Sturz.
+- Antennen-Keepout des ESP32 SuperMini freihalten: Blech darf die
+  Antenne nicht abdecken oder verstimmen (Platzierung Fachprüfung).
+- Intra-PCB-Kopplung (ESP32 ↔ Analogteil auf derselben Platte)
+  löst das Blech hinter der PCB nicht; Masseführung/Partitionierung
+  auf der Platte bleibt eigene EMV-Frage der Fachprüfung.
+- Platzbudget: Blech + Isolierung addieren Dicke im Anhänger;
+  Kompaktheit (kein Klotz am Ohr) gegenprüfen.
+
+Thermik-Check im bestehenden 1D-Modell (Annahmen wie
+[../simulation/README.md](../simulation/README.md): 2 cm²,
+25 °C Umgebung, h_eff 12 W/m²K, kein Hautkontakt): Kupferblech
+0,1 mm (k≈400 W/mK angenommen) hat R≈0,001 K/W und ändert nichts.
+Mit angenommenem Interface-Widerstand 1 bzw. 5 K/W (Kleber/Kontakt,
+Annahme) sinkt die Batterietemperatur bei 0,10 W von 34,0 auf
+34,0 bzw. 33,9 °C, PCB-Seite steigt um ≤0,1 K; bei 0,25 W
+Batterie 46,6 → 46,6 bzw. 46,4 °C. Das Blech ist thermisch
+neutral bis leicht günstig und sprengt den Nutzbereich ≤0,10 W
+nicht. Laterale Wärmespreizung im Blech ist im 1D-Modell nicht
+abgebildet und wäre am Phantom zu messen; Wärmebrücke um die
+Kapton-Kante herum ist durch Kanten-Isolierung zu verhindern.
+
+Offen für die Fachprüfung: Blechmaterial/-dicke, Erdungspunkt,
+Antennen-Keepout, Kanten-/Zell-Isolierung, Platzbudget, EMV-
+Wirksamkeit (Messung, keine Behauptung).
 
 ## Ausgangsproblem
 

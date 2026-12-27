@@ -44,7 +44,7 @@ Sicherheitsarchitektur, Thermik.
 | Analogkette | DAC60501, OPA333, DC-Cap, Shunt, INA181 | Funktionsblöcke Versorgung/Limit/Trennung/Watchdog/Latch/Selbsttest | Bauteile vorhanden, Schutzschichten fehlen im Plan |
 | Monitoring | 7 ADC-Kanäle, Strommessung INA181 | Selbsttest, Temperatur-Latch, Zustandsanzeige gefordert | Starke Grundlage, aber nur Beobachtung, keine unabhängige Abschaltung |
 | Versorgung | LiPo + LP5907 LDO, getrennte Analogversorgung | Batterie-Schutz, Nutzbereich ≤0,10 W | LDO-Trennung sinnvoll, Batterie-Schutz fehlt |
-| Anordnung | Batterie als Shielding zwischen ESP32 und Analogteil | Schichtfolge Gehäuse–Hitze–PCB–Nicht-Hitze–Kapton–Batterie–Gehäuse, Haken ohne Hautkontakt | Widerspruch: Shielding-Anordnung vs. thermische Schichtfolge, Fachprüfung klären |
+| Anordnung | Batterie als Shielding zwischen ESP32 und Analogteil | Schichtfolge Gehäuse–Hitze–PCB–Nicht-Hitze–Kapton–Abschirmblech–Batterie–Gehäuse, Haken ohne Hautkontakt | Widerspruch als Vorschlag aufgelöst (27.12.2026): Blech übernimmt Shielding, Batterie bleibt thermisch getrennt; Material/Erdung/Platz Fachprüfung |
 | Schutz | DC-Blocking Cap, Shunt-Messung | Opferwiderstand, zwei diverse Trennelemente, unabhängiges Strom-/Dauer-Limit | Lücke im Originalplan, heute konzeptionell geschlossen |
 | Kopplung | keine | Smartwatch→Gadgetbridge→Handy, Werte nur in lokaler Hülle | Ergänzung, keine Cloud |
 | Thermik | keine | Simulation, Nutzbereich, ESP32-Overhead als Hauptfrage | Lücke im Originalplan |
@@ -61,10 +61,15 @@ Sicherheitsarchitektur, Thermik.
   Watchdog, Temperatur-Überwachung mit Latch, Batterie-Schutz,
   Selbsttest mit Startverweigerung. Monitoring allein schützt nicht,
   wenn dieselbe Firmware misst und entscheidet (Common Cause).
-- **Widerspruch klären:** Batterie als Shielding (Original) gegen
-  Batterie hinter Kapton am Innengehäuse (Schichtfolge). Beides
-  zugleich geht räumlich nicht; Fachprüfung entscheidet Priorität
-  EMV vs. Thermik.
+- **Widerspruch als Vorschlag aufgelöst (27.12.2026):** Kapton +
+  Abschirmblech kombinieren — Schichtfolge … Nicht-Hitze-Bauteile –
+  Kapton – Abschirmblech – Batterie … Das Blech übernimmt die
+  Shielding-Rolle des Originalplans, die Batterie muss nicht
+  zwischen ESP32 und Analogteil liegen und bleibt thermisch
+  getrennt. Thermik-Check (1D-Modell, Annahmen markiert): Blech
+  thermisch neutral, Nutzbereich unverändert. Offen Fachprüfung:
+  Blechmaterial/-dicke, Erdung, Antennen-Keepout, Kanten-/Zell-
+  Isolierung, Platzbudget, EMV-Messung, Intra-PCB-Kopplung.
 - **ESP32 SuperMini thermisch:** Funk und Dauerbetrieb sind der
   Overhead, der den Nutzbereich ≤0,10 W sprengen kann; Schlafzustände,
   Funk nur bei Bedarf, Erkennung auf Handy/Uhr ausgelagert.

@@ -89,8 +89,8 @@ Diese Punkte sind offene Risikofragen, keine Gebrauchshinweise:
 
 Formfaktor (26.12.2026), exakte Schichtfolge außen → innen
 (Cagatays Korrektur): **Wasserfestes Gehäuse – Hitzebauteile –
-PCB – Nicht-Hitze-Bauteile – Kapton – Batterie – Wasserfestes
-Gehäuse**. Der Anhänger berührt die Haut nicht, er hängt an
+PCB – Nicht-Hitze-Bauteile – Kapton – Abschirmblech – Batterie –
+Wasserfestes Gehäuse** (Shielding-Vorschlag 27.12.2026). Der Anhänger berührt die Haut nicht, er hängt an
 einem Haken am Ohrloch; ein einsteckbares Kabel führt die
 Elektroden zum Ohr (separate Kontaktfrage). Daraus folgen
 eigene, offene Risikofragen (Modellbefunde in
@@ -120,13 +120,23 @@ Annahmen, keine Messwerte, keine Freigabe):
   Gehäuseseiten die Batterietemperatur.
   Klebstoffe, Kanten, Scheuern, Feuchtigkeit/Schweiß und Alterung
   sind ungeprüft.
+- **Abschirmblech zwischen Kapton und Batterie (Vorschlag
+  27.12.2026):** Löst den Batterie-als-Shielding-Widerspruch des
+  Originalplans theoretisch auf, schafft aber eigene Risiken:
+  Kurzschluss Blech↔Zelle bei Isolierungsversagen/Scheuern,
+  scharfe Blechkanten, ungebundenes Blech als Antenne,
+  Antennen-Verstimmung des ESP32, Wärmebrücke um die Kapton-Kante,
+  Korrosion im wasserdichten Gehäuse. Erdung, Material/Dicke,
+  Kanten-Isolierung und EMV-Wirksamkeit sind Fachprüfung; im
+  1D-Thermikmodell ist das Blech neutral (s.
+  temperature-sandwich.md).
 - **Wasserdichtigkeit vs. Wärmeabfuhr:** Ein wasserfestes Gehäuse
   ist thermisch geschlossen in beide Richtungen; dickeres
   Kunststoffgehäuse heizt im Modell Batterie und Hitzebauteile
   deutlich. Dichtungsversagen, Schweiß/Feuchtigkeit im Gehäuse,
   Korrosion und Druckausgleich sind offene Fragen; keine
   Schutzart (IP) ist behauptet oder geprüft.
-- **Batterie zwischen Kapton und Innengehäuse:** Zelle im frei
+- **Batterie zwischen Abschirmblech und Innengehäuse:** Zelle im frei
   hängenden, wasserdichten Gehäuse; mechanischer Schutz bei
   Sturz/Schwingen, Aufblähen gegen die Gehäusewand,
   Dichtungsdruck und Wärmeabfuhr ohne Hautsenke sind ungeklärt.
